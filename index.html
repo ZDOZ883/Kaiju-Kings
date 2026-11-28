@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Kaiju Kings</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +15,7 @@
    LAYOUT: phone-first game shell, sticky resource bar, bottom tab bar, full-screen battle stage. */
 :root{color-scheme:dark;--bg:#0d1214;--bg2:#151d20;--card:#1a2427;--line:#2a383c;--ink:#f3ede1;--mut:#9fb0ad;--red:#e2382b;--sun:#ff5a36;--cy:#47d7ff;--gold:#ffb020;--r3:#9aa3a6;--r4:#4fb0ff;--r5:#ffb020;--safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:#070a0b;color:var(--ink);font:16px/1.45 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
@@ -222,7 +223,7 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
 
 /* ---------- tablets (iPad) ---------- */
-@media(min-width:700px){
+@media(min-width:700px) and (min-height:560px){
  .app,.nav{max-width:1100px}
  .wrap{padding:18px 24px 26px}
  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
@@ -232,14 +233,36 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
  .nav button{padding:12px 0 10px;font-size:15px}
  .nav svg{width:26px;height:26px}
  #battle{max-width:none}
+ .poster{height:470px}
+ .poster .lineup{max-width:600px;left:50%!important;right:auto!important;transform:translateX(-50%);width:100%}
+ .poster .sun{width:360px}
  .hud .sk{zoom:1.3}
  .hud .btop{font-size:17px}
 }
-@media(min-width:900px){
+@media(min-width:900px) and (min-height:560px){
  .stlist{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
  .poster{height:480px}
- .poster .lineup{max-width:620px;left:50%!important;right:auto!important;transform:translateX(-50%);width:100%}
- .poster .sun{width:380px}
+}
+
+/* ---------- phones turned sideways (short landscape) ---------- */
+@media(orientation:landscape) and (max-height:520px){
+ .app,.nav{max-width:100%}
+ .wrap{padding:12px 18px 18px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+ .stlist{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+ .poster{height:300px}
+ .poster .ttl b{font-size:34px}
+ .poster .ttl span{display:none}
+ .poster .lineup{max-width:400px;left:50%!important;right:auto!important;transform:translateX(-50%);width:100%}
+ .poster .sun{width:240px}
+ .sheet{max-width:640px;max-height:94dvh}
+ .modal{align-items:center}
+ .nav button{padding:6px 0 4px}
+ #battle{max-width:none}
+ .hud .sk{zoom:.78}
+ .hud .team{zoom:.72}
+ #enr{top:100px!important}
+ .hud .keys{display:none}
 }
 </style>
 </head>
@@ -1487,6 +1510,9 @@ function mkSky(seed){
   x.fillStyle='rgba(71,215,255,.75)';for(let k=0;k<5;k++)if(rnd()<.5)x.fillRect(px+3+rnd()*(w-8),170-h+6+rnd()*(h-14),3,4);px+=w+rnd()*4}
  return c;
 }
+/* if the page reloads mid-battle (e.g. some app viewers reload on rotation), offer to jump back in */
+const LIVE='kaiju_kings_live';
+function resumeBattle(g){if(g.mode==='wb')return A.wbgo();if(g.mode==='surv')return startSurvival();if(g.mode==='ev')return startEvent(g.evi);if(g.mode==='trial')return startTrial(g.tid);if(g.mode==='raid'&&g.raid)return startRaid(g.raid.id,g.raid.tier);if(typeof g.c==='number')startStage(g.c,g.i,g.mode==='hard')}
 function startStage(c,i,hard){
  const st=CH[c]&&CH[c].st[i];if(!st)return;
  if(hard?!hardUnlocked(c,i):!unlocked(c,i))return toast('Clear the previous stage first');
@@ -1524,17 +1550,18 @@ function startBattle(cfg){
   <div class="skills"><button class="sk" id="bU"><span></span></button><button class="sk" id="b2"><span></span></button><button class="sk" id="b1"><span></span></button><button class="sk" id="bA"><span></span></button></div>
  </div>`;
  bindControls();layout();nextWave();musicStart();
+ try{if(!cfg.dummy&&!cfg.teamIds)localStorage.setItem(LIVE,JSON.stringify({mode:G.mode,c:G.c,i:G.i,evi:G.evi,raid:G.raid,tid:G.tid,label:G.label}))}catch(e){}
  G.last=0;G.raf=requestAnimationFrame(loop);
 }
 function layout(){
  const c=$('#cv');if(!c)return;const r=c.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
  G.W=r.width;G.H=r.height;c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);
  G.ctx=c.getContext('2d');G.ctx.setTransform(dpr,0,0,dpr,0,0);
- G.s=Math.min(Math.max(Math.min(G.H/700,G.W/340),G.W/640),(G.H-Math.max(150,G.H*.2)-96)/GH);G.top=G.H-GH*G.s-Math.max(150,G.H*.2);G.vw=G.W/G.s;
+ const lowL=G.H<520&&G.W>G.H,bot=lowL?24:Math.max(150,G.H*.2);G.s=Math.min(Math.max(Math.min(G.H/700,G.W/340),G.W/640),(G.H-bot-(lowL?52:96))/GH);G.top=G.H-GH*G.s-bot;G.vw=G.W/G.s;
 }
 function bindControls(){
  const pad=$('#pad'),jb=$('#jb'),jk=$('#jk');let pid=null,ox=0,oy=0;
- const home=()=>{jb.style.left='86px';jb.style.top='';jb.classList.remove('on');jk.style.transform='';G.joy.x=G.joy.y=0};
+ const home=()=>{jb.style.left='86px';jb.style.top='';jb.classList.remove('on');jk.style.transform='';G.joy.x=G.joy.y=0};G.joyReset=()=>{pid=null;home()};
  pad.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;pad.setPointerCapture(pid);const r=pad.getBoundingClientRect();ox=e.clientX;oy=e.clientY;jb.style.left=(e.clientX-r.left)+'px';jb.style.top=(e.clientY-r.top)+'px';jb.classList.add('on')});
  pad.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;let dx=e.clientX-ox,dy=e.clientY-oy;const m=Math.hypot(dx,dy),mx=50;if(m>mx){dx*=mx/m;dy*=mx/m}jk.style.transform=`translate(${dx}px,${dy}px)`;G.joy.x=dx/mx;G.joy.y=dy/mx});
  const end=e=>{if(e.pointerId===pid){pid=null;home()}};pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
@@ -1552,7 +1579,10 @@ document.addEventListener('keydown',e=>{if(!G||G.done)return;const k=KEYMAP[e.co
  if(e.repeat)return;if(e.code==='KeyK')skill(hero(),1);if(e.code==='KeyL')skill(hero(),2);if(e.code==='Space'){ult(hero());e.preventDefault()}
  if(e.code==='KeyQ'||e.code==='KeyE'){const o=[0,1,2].filter(k=>k!==G.act);tag(o[e.code==='KeyQ'?0:1])}});
 document.addEventListener('keyup',e=>{if(!G)return;const k=KEYMAP[e.code];if(k)G.keys[k]=false});
-window.addEventListener('resize',()=>{if(G&&!G.done)layout()});
+/* rotation-safe relayout: Safari reports the new size late, so re-measure a few times */
+let RLT=[];const relayout=()=>{RLT.forEach(clearTimeout);RLT=[0,120,350,700,1200].map(ms=>setTimeout(()=>{if(!G)return;try{layout();if(G.joyReset)G.joyReset();G.keys={}}catch(e){}},ms))};
+window.addEventListener('resize',relayout);window.addEventListener('orientationchange',relayout);
+try{window.visualViewport&&window.visualViewport.addEventListener('resize',relayout)}catch(e){}
 
 /* waves */
 function nextWave(){
@@ -1908,7 +1938,7 @@ function hud(){
  if(G.mode==='wb'){const pc=G.wbDmg/G.wbMax,tier=WBT.filter(x=>pc>=x).length,txt2=`${Math.ceil(G.wbT)}s · ${(pc*100).toFixed(1)}% · Tier ${tier}`;const bw=$('#bw');if(bw.textContent!==txt2)bw.textContent=txt2}
 }
 function finish(win){
- if(G.done)return;G.done=true;G.atkHeld=false;cancelAnimationFrame(G.raf);draw();musicStop();sfx(win?'win':'lose');
+ if(G.done)return;G.done=true;try{localStorage.removeItem(LIVE)}catch(e){}G.atkHeld=false;cancelAnimationFrame(G.raf);draw();musicStop();sfx(win?'win':'lose');
  const lost=G.kos.size;setTimeout(()=>rpSnap('After '+(G&&G.label?G.label.split(' · ')[0]:'a battle')),0);
  if(G.mode==='wb'){wbCheck();const pc=Math.min(1,G.wbDmg/G.wbMax),tier=WBT.filter(x=>pc>=x).length,r=wbReward(tier);S.wb.best=Math.max(S.wb.best,pc);S.uranium+=r.ur;S.cores+=r.cores;S.gold+=r.gold;S.crystals+=r.cry;S.stat.wbtop=Math.max(S.stat.wbtop||0,tier);track('wb');save();
   openM(`<div class="h" style="font-size:28px;text-align:center">${tier?'TIME!':'TOO TOUGH!'}</div><p class="mut" style="text-align:center;margin:4px 0 8px">${G.label}</p><div class="bigstars" style="font-size:34px;letter-spacing:0">Tier ${tier}</div><p class="mut" style="text-align:center">${Math.round(G.wbDmg).toLocaleString()} damage · ${(pc*100).toFixed(1)}% of its health</p>${tier?`<div class="rw"><span style="width:20px;text-align:center;color:#ff5a7a;font-weight:900">U</span> ${r.ur} Red Uranium (you have ${S.uranium})</div><div class="rw">${ic('core')} ${r.cores} G-cores</div><div class="rw">${ic('gold')} ${r.gold.toLocaleString()} gold</div><div class="rw">${ic('gem')} ${r.cry} crystals</div>`:'<p class="mut">Deal at least 2% to earn rewards. Try today\'s rule element, upgrade G-cores, or bring a healer.</p>'}<div class="row2" style="margin-top:14px"><button class="btn alt" data-a="leave">Back</button><button class="btn" data-a="wbagain">Try again</button></div>`);return}
@@ -1936,7 +1966,7 @@ function finish(win){
  <div class="row2" style="margin-top:14px"><button class="btn alt" data-a="leave">Map</button><button class="btn alt" data-a="again">Again</button></div>
  ${next}`);
 }
-function leaveBattle(){musicStop();save();if(G){G.quit=true;cancelAnimationFrame(G.raf)}G=null;$('#battle').hidden=true;$('#battle').innerHTML='';closeM();render()}
+function leaveBattle(){musicStop();save();try{localStorage.removeItem(LIVE)}catch(e){}if(G){G.quit=true;cancelAnimationFrame(G.raf)}G=null;$('#battle').hidden=true;$('#battle').innerHTML='';closeM();render()}
 
 /* ---------- actions ---------- */
 const A={
@@ -1971,6 +2001,8 @@ const A={
  spd:()=>{S.spd=S.spd===1?1.5:S.spd===1.5?2:1;save();$('#bspd').textContent=S.spd+'×'},
  quit:()=>{if(G&&G.mode==='surv'&&!G.done)return finish(false);leaveBattle()},
  leave:()=>leaveBattle(),
+  resumego:()=>{let g=null;try{g=JSON.parse(localStorage.getItem(LIVE)||'null');localStorage.removeItem(LIVE)}catch(e){}closeM();if(g)resumeBattle(g)},
+  resumeno:()=>{try{localStorage.removeItem(LIVE)}catch(e){}closeM()},
  again:()=>{const g=G;leaveBattle();if(g.mode==='wb')return A.wbgo();if(g.mode==='surv')return startSurvival();if(g.mode==='ev')return startEvent(g.evi);if(g.mode==='trial')return startTrial(g.tid);if(g.mode==='raid')startRaid(g.raid.id,g.raid.tier);else startStage(g.c,g.i,g.mode==='hard')},
  next:()=>{const g=G;leaveBattle();if(g.mode==='ev')return startEvent(g.evi+1);if(g.mode==='raid')return startRaid(g.raid.id,g.raid.tier+1);let c=g.c,i=g.i+1;if(i>7){c++;i=0}S.ch=c;save();startStage(c,i,g.mode==='hard')},
  hardm:v=>{S.hard=v==='1';save();render()},
@@ -2042,6 +2074,7 @@ document.addEventListener('change',async e=>{
   openM(`<div class="h" style="font-size:24px">Added ${added.length} picture${added.length===1?'':'s'}</div><p class="mut">${added.join(', ')||'No pictures could be read.'}</p>${ok?'':'<p class="mut">This app is not letting the game save, so pictures will reset when it is closed.</p>'}<button class="btn wide" data-a="close">Done</button>`)}
 });
 render();
+try{const lv=JSON.parse(localStorage.getItem(LIVE)||'null');if(lv){openM(`<div class="h" style="font-size:24px">Battle interrupted</div><p class="mut" style="margin:6px 0 12px">The game restarted in the middle of <b>${(lv.label||'a battle').split(' · ').slice(0,2).join(' · ')}</b>. Your progress is saved. Jump back in?</p><div class="row2"><button class="btn alt" data-a="resumeno">Not now</button><button class="btn" data-a="resumego">Restart battle</button></div>`)}}catch(e){}
 }
 </script>
 </body>
