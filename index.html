@@ -1123,7 +1123,8 @@ function renderNav(){
  const up=upgradeIds().length;
  $('#nav').innerHTML=t.map(([k,n,i])=>`<button class="${S.tab===k?'on':''}" data-a="tab" data-v="${k}" style="position:relative">${k==='ros'&&up?`<span class="ndot">${up}</span>`:''}${k==='home'&&(dmReady()+achReady())?`<span class="ndot">${dmReady()+achReady()}</span>`:''}${ic(i)}${n}</button>`).join('');
 }
-function render(){renderTop();renderNav();({home,camp,sum,ros})[S.tab]();}
+const SCR={};
+function render(){const y=window.scrollY;renderTop();renderNav();({home,camp,sum,ros})[S.tab]();if(y)window.scrollTo(0,y)}
 
 /* ---------- views ---------- */
 function nextStage(){for(let c=0;c<CH.length;c++)for(let i=0;i<8;i++)if(!S.prog[`${c}-${i}`])return[c,i];return[CH.length-1,7]}
@@ -1344,7 +1345,8 @@ const spareIds=()=>Object.keys(S.heroes).filter(id=>S.heroes[id].st>=7&&(S.shard
 const spareShards=()=>spareIds().reduce((a,id)=>a+(S.shards[id]||0),0);
 const xNeed=id=>{const o=S.heroes[id];if(!o)return Math.max(0,RECRUIT[HD[id].r]-(S.shards[id]||0));if(o.st>=7)return 0;let n=0;for(let st=o.st+1;st<=7;st++)n+=PROMO[st];return Math.max(0,n-(S.shards[id]||0))};
 const xOnly=id=>HD[id].src==='summon'&&!CH.some(C=>C.st.some(st=>st[2]===id||bossesOf(st).includes(id)));
-function xchM(){
+function xchM(){OMKEY='xch';try{return xchM0()}finally{OMKEY=''}}
+function xchM0(){
  const sp=spareShards(),ids=HL.map(a=>a[0]).filter(id=>xNeed(id)>0).sort((a,b)=>((xOnly(a)?0:1)-(xOnly(b)?0:1))||(HD[b].r-HD[a].r)||D(a).name.localeCompare(D(b).name));
  if(XT&&!ids.includes(XT))XT=null;
  const t=XT,max=t?Math.min(Math.floor(sp/XRATE),xNeed(t)):0;
@@ -1356,7 +1358,8 @@ function xchM(){
  <button class="btn gold wide" style="margin-top:8px" data-a="xchgo" data-v="${max}" ${max<1?'disabled':''}>Get max (${max})<small>${max*XRATE} spare</small></button>`:'<p class="mut">Pick a monster below. Monsters that Normal stages never drop are listed first.</p>'}
  <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px">${ids.map(id=>`<button data-a="xchpick" data-v="${id}" style="display:flex;gap:8px;align-items:center;text-align:left;padding:6px;border-radius:12px;background:#1a2226;color:inherit;font:inherit;border:2px solid ${id===t?'var(--gold)':rc(HD[id].r)};cursor:pointer"><span class="mini" style="flex:none;width:38px;height:38px">${art(id)}</span><span style="min-width:0"><b style="display:block;font-size:12px;line-height:1.15">${D(id).name}${D(id).name==='Godzilla'&&HD[id].era?` (${String(HD[id].era).split(' ·')[0]})`:''}</b><span class="mut" style="font-size:10px">${HD[id].r}★ · ${S.shards[id]||0} shards${xOnly(id)?(hardDropAt(id)?' · Hard drop only':' · summon only'):''}</span></span></button>`).join('')}</div>`);
 }
-const openM=h=>{$('#sheet').innerHTML=`<button class="x" data-a="close" aria-label="Close">×</button>`+h;$('#modal').hidden=false;$('#sheet').scrollTop=0};
+let OMKEY='';
+const openM=(h,key=OMKEY)=>{const sh=$('#sheet'),keep=key&&!$('#modal').hidden&&sh.dataset.k===key?sh.scrollTop:0;sh.innerHTML=`<button class="x" data-a="close" aria-label="Close">×</button>`+h;sh.dataset.k=key||'';$('#modal').hidden=false;sh.scrollTop=keep};
 const closeM=()=>{$('#modal').hidden=true;if(typeof G!=='undefined'&&G&&G.paused&&!G.done){G.paused=false;G.atkHeld=false}};
 function moveDesc(h,i){
  const fx=EL[h.el].fx,R=h.role;
@@ -1365,7 +1368,8 @@ function moveDesc(h,i){
  if(i===2)return{brawler:'Charge forward, smashing everything in your path (200%).',blaster:'Fire 5 shots in a spread.',tank:'Gain a big shield and take 45% less damage for 4s.',support:'Launch 3 homing orbs.'}[R]+' 9s cooldown.';
  return{brawler:`Leap onto the nearest foe for a 5-hit combo that inflicts ${fx}.`,blaster:`A giant breath beam that inflicts ${fx}.`,tank:'Three expanding shockwaves plus a big shield.',support:'Huge team heal, +30% ATK for 8s, and a damaging burst.'}[R]+' Needs full energy.';
 }
-function heroM(id){
+function heroM(id){OMKEY='hero:'+id;try{return heroM0(id)}finally{OMKEY=''}}
+function heroM0(id){
  const h=HD[id],o=S.heroes[id],sh=S.shards[id]||0,e=EL[h.el];
  const st=o?heroStats(id):stats(id,1,h.r,'hero');
  const farms=[];CH.forEach((C,c)=>C.st.forEach((s,i)=>{if(s[2]===id||bossesOf(s).includes(id))farms.push([c,i,s[0],bossesOf(s).includes(id)])}));
@@ -1542,7 +1546,7 @@ function startBattle(cfg){
  closeM();
  G={...cfg,freeze:0,team:(cfg.teamIds||S.party).map(mkHero),act:0,foes:[],proj:[],fx:[],beams:[],tele:[],ev:[],txt:[],spawnQ:[],wave:-1,t:0,camX:0,clearT:0,tagCd:0,kos:new Set(),keys:{},joy:{x:0,y:0},atkHeld:false,done:false,quit:false,cut:null,shake:0,sky:mkSky(cfg.c*31+cfg.i*7+5+(cfg.raid?cfg.raid.tier*13:0)),swapT:0};
  G.team.forEach((h,k)=>{h.x=110-k*28;h.y=GH*[.5,.3,.72][k]||GH*.5;h.slot=k});
- const el=$('#battle');el.hidden=false;
+ SCR.battle=window.scrollY;const el=$('#battle');el.hidden=false;
  el.innerHTML=`<canvas id="cv"></canvas><div class="hud">
   <div class="btop"><button class="tb" data-a="quit">Retreat</button><span class="bw" id="bw"></span><span id="enr" hidden style="position:absolute;top:138px;left:50%;transform:translateX(-50%);background:#b3141bcc;color:#fff;font:700 12px/1 'Zen Kaku Gothic New',sans-serif;padding:5px 10px;border-radius:99px;white-space:nowrap;z-index:5;pointer-events:none"></span><button class="tb ${S.auto?'on':''}" data-a="auto" id="bauto">Auto</button><button class="tb" data-a="spd" id="bspd">${S.spd}×</button><button class="tb" data-a="settings" aria-label="Settings" style="padding:0 10px"><svg viewBox="0 0 24 24" width="18" height="18">${I.mech}</svg></button></div>
   <div class="bossbar" id="bossbar" hidden><b id="bossn"></b><div class="bbar"><i id="bossi"></i></div></div>
@@ -1976,11 +1980,11 @@ function finish(win){
  <div class="row2" style="margin-top:14px"><button class="btn alt" data-a="leave">Map</button><button class="btn alt" data-a="again">Again</button></div>
  ${next}`);
 }
-function leaveBattle(){musicStop();save();try{localStorage.removeItem(LIVE)}catch(e){}if(G){G.quit=true;cancelAnimationFrame(G.raf)}G=null;$('#battle').hidden=true;$('#battle').innerHTML='';closeM();render()}
+function leaveBattle(){const by=SCR.battle||0;setTimeout(()=>{if(!G&&by)window.scrollTo(0,by)},0);musicStop();save();try{localStorage.removeItem(LIVE)}catch(e){}if(G){G.quit=true;cancelAnimationFrame(G.raf)}G=null;$('#battle').hidden=true;$('#battle').innerHTML='';closeM();render()}
 
 /* ---------- actions ---------- */
 const A={
- tab:v=>{S.tab=v;save();render();scrollTo(0,0)},
+ tab:v=>{SCR[S.tab]=window.scrollY;S.tab=v;save();window.scrollTo(0,0);render();window.scrollTo(0,v===S.tab&&SCR[v]?SCR[v]:0)},
  close:()=>closeM(),
  hero:v=>heroM(v),
  slot:v=>{const k=+v;if(k===0||k===1||k===2)slotM(k)},
