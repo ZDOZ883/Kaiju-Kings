@@ -1003,6 +1003,7 @@ function survWave(n){const M=Object.keys(MD),cnt=Math.min(5+Math.floor(n/3),10),
 const survReward=(c,best)=>({gold:200*c,cores:Math.floor(c/2),cells:Math.floor(c/3),ur:Math.max(0,Math.floor((c-10)/5)),frag:c>=20?Math.floor((c-10)/10):0,cry:Math.max(0,c-best)*15});
 /* ---------- sound (all original, synthesized) ---------- */
 let AC=null,NB=null,MUS=null;const lastS={};
+document.addEventListener('visibilitychange',()=>{try{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()}catch(e){}});
 function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
 function nbuf(a){if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return NB}
 function toneAt(a,type,f,dur,vol,t,dest,f1){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.02)}
@@ -1242,7 +1243,7 @@ function suggestM(vs){
  <button class="btn wide" style="margin-top:12px" data-a="useSugg" data-v="${t.join(',')}" ${same?'disabled':''}>${same?'This is already your team':'Use this team'}</button>`);
 }
 function setM(){
- const rows=[['sfx','Attack & game sounds','Hits, beams, roars and button clicks'],['mus','Battle music','The looping theme during fights'],['cut','Ultimate close-up','The big banner and freeze when an ultimate fires'],['shake','Screen shake','Shaking on big hits and stomps']];
+ const rows=[['sfx','Attack & game sounds','Hits, beams, roars and button clicks'],['mus','Battle music','The looping theme during fights'],['cut','Ultimate close-up','The big banner and freeze when an ultimate fires'],['shake','Screen shake','Shaking on big hits and stomps'],['hifx','High-detail graphics','Smooth 60 fps, sharp drawing and glow effects. Turn off to save battery and keep the phone cooler (30 fps).']];
  openM(`<div class="h" style="font-size:24px">Settings</div>${G&&!G.done?'<p class="mut" style="margin:4px 0 0">Battle paused.</p>':''}
  ${rows.map(([k,n,d])=>{const on=S[k]!==false;return`<div class="msn"><div><b>${n}</b><div class="mut" style="font-size:12px">${d}</div></div><button class="btn sm ${on?'cy':'alt'}" data-a="set" data-v="${k}" style="min-width:74px">${on?'On':'Off'}</button></div>`}).join('')}
  <button class="btn wide" style="margin-top:12px" data-a="close">${G&&!G.done?'Resume battle':'Done'}</button>`);
@@ -1405,7 +1406,7 @@ function heroM(id){
   ${SIG[id]?`<div class="panel" style="border-color:#8a6a10"><b style="color:#ffd76a">Signature · ${SIG[id][1]}</b><p style="margin:4px 0 0;font-size:14px">${SIGD[SIG[id][0]]}</p></div>`:''}
   <div class="panel"><b>${ROLE[h.role].n} role</b><p class="mut" style="margin:4px 0 0;font-size:13px">${ROLEP[h.role]}</p></div>
   <div class="panel"><b>Moves</b>${[h.m[0],h.m[1],S2N[h.role],h.m[2]].map((m,i)=>`<div class="mv"><span class="k ${['','s','s','u'][i]}">${['Attack','Skill 1','Skill 2','Ultimate'][i]}</span><b>${m}</b><p>${moveDesc(h,i)}</p></div>`).join('')}</div>
-  <div class="panel"><b>Picture</b><p class="mut" style="margin:4px 0 10px">Add a drawing or a photo of a toy. It shows on this card and as the monster in battle. Saved on this device only.</p><div class="row2"><label class="btn cy sm up">${ART[id]?'Change picture':'Add picture'}<input type="file" accept="image/*" data-up="${id}"></label>${ART[id]?`<button class="btn alt sm" data-a="rmart" data-v="${id}">Remove picture</button>`:''}</div></div>
+  <div class="panel"><b>Picture</b><p class="mut" style="margin:4px 0 10px">Add a drawing or a photo of a toy. It shows on this card and as the monster in battle. Saved on this device only.</p><div class="row2"><label class="btn cy sm up">${ART[id]?'Change picture':'Add picture'}<input type="file" accept="image/*" data-up="${id}"></label>${ART[id]?`<button class="btn alt sm" data-a="rmart" data-v="${id}">Remove picture</button>`:''}${IMG[id]?`<button class="btn alt sm" data-a="artface" data-v="${id}" title="Which way the picture is drawn facing">Picture faces ${(S.artFace&&S.artFace[id])===-1?'left ⇠':'right ⇢'}</button>`:''}</div></div>
   <div class="panel"><b>Where to farm shards</b>${farms.length?farms.map(([c,i,n,b])=>`<div class="farm"><span>${cc(c)}-${i+1} ${n}${b?' <span class="boss-tag">BOSS</span>':''}</span><button class="btn alt sm" data-a="goto" data-v="${c}-${i}" ${unlocked(c,i)?'':'disabled'}>${unlocked(c,i)?'Go':'Locked'}</button></div>`).join(''):'<p class="mut" style="margin:4px 0 0">Summon only — or collect shards from duplicate summons.</p>'}</div>`);
 }
 function slotM(s){
@@ -1554,9 +1555,9 @@ function startBattle(cfg){
  G.last=0;G.raf=requestAnimationFrame(loop);
 }
 function layout(){
- const c=$('#cv');if(!c)return;const r=c.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+ const c=$('#cv');if(!c)return;const r=c.getBoundingClientRect(),dpr=LOFX()?1:Math.min(2,window.devicePixelRatio||1);
  G.W=r.width;G.H=r.height;c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);
- G.ctx=c.getContext('2d');G.ctx.setTransform(dpr,0,0,dpr,0,0);
+ G.ctx=c.getContext('2d');G.ctx.setTransform(dpr,0,0,dpr,0,0);if(LOFX())try{Object.defineProperty(G.ctx,'shadowBlur',{set(){},get(){return 0},configurable:true})}catch(e){}else try{delete G.ctx.shadowBlur}catch(e){}
  const lowL=G.H<520&&G.W>G.H,bot=lowL?24:Math.max(150,G.H*.2);G.s=Math.min(Math.max(Math.min(G.H/700,G.W/340),G.W/640),(G.H-bot-(lowL?52:96))/GH);G.top=G.H-GH*G.s-bot;G.vw=G.W/G.s;
 }
 function bindControls(){
@@ -1823,13 +1824,17 @@ function step(dt){
  if(!G.spawnQ.length&&!live().length&&!G.foes.some(f=>f.pendRev)&&G.wave>=0){G.clearT+=dt;if(G.clearT>1){G.clearT=0;G.team.forEach(h=>{if(h.hp>0)h.hp=Math.min(h.maxhp,h.hp+h.maxhp*.15)});nextWave()}}
  const tx=Math.max(0,P.x-G.vw*.36);G.camX+=(tx-G.camX)*Math.min(1,dt*5);
 }
+const LOFX=()=>S.hifx===false;
 function loop(ts){
  if(!G||G.quit)return;
+ /* cap to 60 fps (30 in battery saver): 120 Hz phones otherwise draw twice as often for no visible gain */
+ const cap=LOFX()?30:60;if(G.lastDraw&&ts-G.lastDraw<1000/cap-2){G.raf=requestAnimationFrame(loop);return}G.lastDraw=ts;
  const now=ts/1000,raw=Math.min(.05,G.last?now-G.last:0),dt=raw*(S.spd||1);G.last=now;
- if(G.paused){draw();hud();G.raf=requestAnimationFrame(loop);return}
+ if(G.paused){if(!G.pdrawn){draw();hud();G.pdrawn=true}G.raf=requestAnimationFrame(loop);return}
+ G.pdrawn=false;
  if(G.cut){G.cut.t-=raw;if(G.cut.t<=0)G.cut=null}
  if(G.freeze>0)G.freeze-=raw;else if(!G.done){step(dt);if(G.done)return}
- draw();hud();G.raf=requestAnimationFrame(loop);
+ draw();if(ts-(G.lastHud||0)>50){hud();G.lastHud=ts}G.raf=requestAnimationFrame(loop);
 }
 
 /* draw */
@@ -1908,7 +1913,11 @@ function drawUnit(c,u,sx,sy,s,isP){
  rr(c,bx,by,w,h,7*s);c.fillStyle=g;c.fill();c.shadowBlur=0;
  const im=IMG[u.id];
  c.save();rr(c,bx,by,w,h,7*s);c.clip();
- if(im&&im.complete&&im.naturalWidth){c.drawImage(im,bx,by,w,h)}
+ if(im&&im.complete&&im.naturalWidth){
+  /* face the way it's moving or attacking; quick turn instead of a snap */
+  const cf=Math.cos(u.fa||0),want=cf<-.2?-1:cf>.2?1:(u.fsx<0?-1:1);if(u.fsx===undefined)u.fsx=want;u.fsx+=(want-u.fsx)*.3;if(Math.abs(want-u.fsx)<.03)u.fsx=want;
+  let k=u.fsx*((S.artFace&&S.artFace[u.id])||1);if(Math.abs(k)<.08)k=k<0?-.08:.08;
+  c.translate(x,0);c.scale(k,1);c.drawImage(im,bx-x,by,w,h);c.scale(1/k,1);c.translate(-x,0)}
  else{const words=D(u.id).name.toUpperCase().split(/\s+/),n=words.length;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.shadowColor=e.c;c.shadowBlur=8;
   c.font='100px "Dela Gothic One",sans-serif';const mw=Math.max(...words.map(x=>c.measureText(x).width))/100;
   const fH=Math.min(w*.9/mw,h*.85/(n*1.05)),fV=Math.min(h*.9/mw,w*.88/(n*1.05)),fs=Math.max(fH,fV);c.font=`${fs}px "Dela Gothic One",sans-serif`;
@@ -2001,6 +2010,7 @@ const A={
  spd:()=>{S.spd=S.spd===1?1.5:S.spd===1.5?2:1;save();$('#bspd').textContent=S.spd+'×'},
  quit:()=>{if(G&&G.mode==='surv'&&!G.done)return finish(false);leaveBattle()},
  leave:()=>leaveBattle(),
+  artface:v=>{S.artFace=S.artFace||{};S.artFace[v]=(S.artFace[v]===-1)?1:-1;save();heroM(v);toast('Picture now treated as facing '+(S.artFace[v]===-1?'left':'right'))},
   resumego:()=>{let g=null;try{g=JSON.parse(localStorage.getItem(LIVE)||'null');localStorage.removeItem(LIVE)}catch(e){}closeM();if(g)resumeBattle(g)},
   resumeno:()=>{try{localStorage.removeItem(LIVE)}catch(e){}closeM()},
  again:()=>{const g=G;leaveBattle();if(g.mode==='wb')return A.wbgo();if(g.mode==='surv')return startSurvival();if(g.mode==='ev')return startEvent(g.evi);if(g.mode==='trial')return startTrial(g.tid);if(g.mode==='raid')startRaid(g.raid.id,g.raid.tier);else startStage(g.c,g.i,g.mode==='hard')},
@@ -2025,7 +2035,7 @@ const A={
  sugg:v=>suggestM(v||''),
  useSugg:v=>{const t=v.split(',');if(t.length!==3||!t.every(id=>S.heroes[id]))return;S.party=t;save();closeM();render();toast('New team ready!')},
  settings:()=>{if(G&&!G.done){G.paused=true;G.atkHeld=false}setM()},
- set:v=>{S[v]=S[v]===false;save();if(v==='mus'&&G&&!G.done){S.mus?musicStart():musicStop()}if(v==='sfx'&&S.sfx)sfx('coin');setM();if(!G)render()},
+ set:v=>{S[v]=S[v]===false;save();if(v==='hifx'&&G){G.ctx=null;layout();G.pdrawn=false}if(v==='mus'&&G&&!G.done){S.mus?musicStart():musicStop()}if(v==='sfx'&&S.sfx)sfx('coin');setM();if(!G)render()},
  bkcopy:()=>{const t=$('#bkout');const fb=()=>{t.focus();t.select();toast('Code selected — tap Copy')};try{navigator.clipboard.writeText(t.value).then(()=>toast('Save code copied!'),fb)}catch(e){fb()}},
  bkcopyp:()=>{let c='';try{c=encodeSave(true)}catch(e){return toast('Could not build the code')}const t=$('#bkout');t.value=c;const fb=()=>{t.focus();t.select();toast('Code selected — tap Copy')};try{navigator.clipboard.writeText(c).then(()=>toast(`Copied save + ${Object.keys(ART).length} pictures`),fb)}catch(e){fb()}},
  bkdl:async()=>{const data=encodeSave(false);let dl=null;try{if(window.claude&&window.claude.use)dl=await window.claude.use('downloads')}catch(e){}
