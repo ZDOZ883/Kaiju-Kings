@@ -1124,7 +1124,7 @@ function renderNav(){
  $('#nav').innerHTML=t.map(([k,n,i])=>`<button class="${S.tab===k?'on':''}" data-a="tab" data-v="${k}" style="position:relative">${k==='ros'&&up?`<span class="ndot">${up}</span>`:''}${k==='home'&&(dmReady()+achReady())?`<span class="ndot">${dmReady()+achReady()}</span>`:''}${ic(i)}${n}</button>`).join('');
 }
 const SCR={};
-function render(){const y=window.scrollY;renderTop();renderNav();({home,camp,sum,ros})[S.tab]();if(y)window.scrollTo(0,y)}
+function render(){const y=window.scrollY;invCheck();renderTop();renderNav();({home,camp,sum,ros})[S.tab]();if(y)window.scrollTo(0,y)}
 
 /* ---------- views ---------- */
 function nextStage(){for(let c=0;c<CH.length;c++)for(let i=0;i<8;i++)if(!S.prog[`${c}-${i}`])return[c,i];return[CH.length-1,7]}
@@ -1137,8 +1137,8 @@ function home(){
   <div class="city">${skyline(7)}</div>
   <div class="lineup">${order.map(s=>`<div class="slot">${s===0?'<span class="crown">LEADER</span>':''}${card(S.party[s],{a:'slot',v:s})}</div>`).join('')}</div>
  </div>
- <div class="wrap">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+ <div class="wrap">${invBanner()}
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:${S.inv?12:0}px">
    <div><div class="mut">Team power</div><div class="h" style="font-size:28px">${teamPower().toLocaleString()}</div></div>
    <div class="mut" style="text-align:right;max-width:58%">Leader bonus: <b style="color:${EL[L.el].c}">+10% HP &amp; ATK</b> to ${EL[L.el].n} monsters</div>
   </div>
@@ -1206,12 +1206,185 @@ function tusM(){
  openM(`<div class="h" style="font-size:24px">Team-ups</div><p class="mut" style="margin:4px 0 8px">Bonuses apply to your whole team in battle. Stacked bonuses cap at +20% per stat.</p>
  ${TEAMUPS.map(t=>`<div class="tu ${on.includes(t)?'on':''}"><div><b>${t.n}</b><div class="mut">${t.w}</div></div><div style="white-space:nowrap;font-weight:900;${on.includes(t)?'color:var(--gold)':'color:var(--mut)'}">${t.d}${on.includes(t)?' ✓':''}</div></div>`).join('')}`);
 }
+const BIO={
+g_heisei:"Once a dinosaur on Lagos Island, it was mutated by nuclear radiation into the Godzilla of the Heisei era. It battled Biollante, King Ghidorah, Mothra, Mechagodzilla, SpaceGodzilla and Destoroyah.",
+g_1954:"The very first Godzilla. Awakened by H-bomb tests, it rose from the sea and devastated Tokyo in 1954, until it was stopped by the Oxygen Destroyer.",
+g_showa:"The Showa-era Godzilla started as a destroyer but grew into Earth's protector, guarding Monster Island and teaming up with other monsters against alien invaders.",
+g_mill:"The Godzilla of the Millennium era. Its cells regenerate almost any wound, and its fiery orange-red breath tore through Orga and Megaguirus.",
+g_junior:"Hatched from an egg on Adonoa Island, Baby Godzilla grew into Little Godzilla and then Junior. At the end of the Heisei era, he absorbed his father's energy and became the new Godzilla.",
+minilla:"Godzilla's adopted son, hatched on Sollgel Island. Minilla is small and playful, and his atomic breath usually comes out as smoke rings.",
+g_earth:"The largest Godzilla ever, at 300 meters tall. It has ruled Earth for 20,000 years and is protected by an invisible shield that bounces back almost any attack.",
+g_minus:"The Godzilla of post-war Japan. Its atomic breath is so powerful that its back spines lock into place and fire before it unleashes a blast.",
+g_burning:"Heisei Godzilla in meltdown. Its nuclear heart overheated, making it glow red-hot and turning its breath into a spiral ray of unstoppable power.",
+g_gmk:"A ghostly white-eyed Godzilla from Giant Monsters All-Out Attack. Three guardian monsters had to rise to stop it.",
+g_shin:"A creature that keeps evolving. Shin Godzilla can fire purple atomic beams from its mouth, its back and even the tip of its tail.",
+mothra:"The guardian of Infant Island, watched over by her twin fairies. Mothra is gentle but fierce, and has saved the Earth again and again.",
+mothra_leo:"The son of Mothra. Leo can transform into new forms like Rainbow Mothra and Armor Mothra, and once travelled through time to save the planet.",
+rodan:"A giant pteranodon from 1956. Rodan flies at supersonic speed, and the gusts from its wings can flatten whole city blocks.",
+fire_rodan:"Rodan reborn after a battle with Mechagodzilla. Its body burns with heat, and it gave its own life energy to revive Godzilla.",
+anguirus:"The first monster ever to fight Godzilla, and later his most loyal friend. Anguirus is covered in spikes and never gives up.",
+caesar:"King Caesar is the ancient lion-dog guardian of Okinawa. His eyes can absorb an enemy's beam and fire it right back.",
+jetjaguar:"A robot built by an inventor who grew himself to giant size to fight alongside Godzilla against Megalon and Gigan.",
+kiryu:"A Mechagodzilla built around the bones of the original 1954 Godzilla. Its chest holds the Absolute Zero cannon, which freezes anything it hits.",
+mg2:"A giant robot built by G-Force from the remains of Mecha-King Ghidorah. It can combine with Garuda to become Super Mechagodzilla.",
+moguera:"G-Force's drilling robot. Moguera can split into a jet called Star Falcon and a tank called Land Moguera.",
+baragon:"A horned, burrowing monster that tunnels underground and blasts fire from its mouth.",
+varan:"A reptile from the mountains of Japan that can spread flaps of skin between its legs and glide like a flying squirrel.",
+manda:"A giant sea dragon that coils around its enemies. It once guarded the undersea Mu Empire.",
+titanosaurus:"A gentle aquatic dinosaur forced to attack Tokyo by alien mind control. Its huge tail fin can whip up hurricane winds.",
+g_mv:"The MonsterVerse Godzilla, an ancient alpha predator that rises to restore the balance of nature. He first appeared to battle the MUTOs.",
+g_kotm:"The King of the Monsters. After he defeated King Ghidorah, every Titan on Earth bowed to him.",
+g_evolved:"Godzilla charged with so much radiation that his spines turned glowing pink, making him stronger than ever.",
+kong:"The last of the giant apes, born on Skull Island. Kong later found his ancestral home in the Hollow Earth.",
+kong_beast:"Kong wearing the B.E.A.S.T. Glove, a mechanical arm built by Monarch that gives his punches incredible power.",
+mothra_mv:"The Queen of the Monsters. She fought beside Godzilla against King Ghidorah and gave her own life to protect him.",
+methuselah:"A Titan so huge that he slept for ages disguised as a mountain, until Ghidorah's call woke him.",
+behemoth:"A shaggy, mammoth-like Titan with huge curved tusks. He awoke from deep in the rainforest.",
+suko:"A young giant ape from the Hollow Earth. Suko became Kong's loyal friend and sidekick.",
+rodan_mv:"Rodan of the MonsterVerse, the Fire Demon. He burst out of a volcano with skin like molten lava.",
+shimo:"An ancient ice Titan that breathes freezing blasts. Skar King enslaved her until Kong set her free.",
+muto_f:"The female MUTO, larger than the male. She feeds on radiation and gives off an EMP pulse that shuts down machines.",
+skull_devil:"The biggest of the Skullcrawlers, the reptiles that wiped out Kong's family. Kong is their sworn enemy.",
+scylla:"A spider-like Titan with long, armored legs. She was one of the Titans awakened by King Ghidorah.",
+ghidorah_mv:"Monster Zero, a three-headed space dragon. He tried to take Godzilla's throne, and his heads can grow back.",
+mg_mv:"A Mechagodzilla built by Apex Cybernetics using one of King Ghidorah's skulls. Its proton breath could rival Godzilla's.",
+skar:"A cruel giant ape who ruled part of the Hollow Earth. He fights with a whip made from a Titan's spine.",
+tiamat:"An ancient serpent Titan that lives deep in the sea, wrapped in a hard protective shell.",
+basaltor:"A custom kaiju of living lava rock. Basaltor's fists crack the ground and leave rivers of magma behind.",
+tempestra:"A storm queen who rides on hurricanes. Tempestra calls down lightning from the clouds that swirl around her.",
+corallus:"A reef guardian made of living coral. Corallus heals friends with the soothing power of the ocean.",
+scrapjaw:"A hulking machine built from scrapyard metal, with crushing jaws that can bite through steel.",
+aegisaur:"An armored dinosaur machine covered in shield plates. Aegisaur stands in front to protect its team.",
+omnivora:"A cosmic devourer that drifts between stars and swallows energy. It never stops being hungry.",
+infernox:"A blazing fire beast whose roar sets the air on fire. Infernox only gets hotter the longer it fights.",
+glaciursa:"A great ice bear with a coat of frozen crystal. Glaciursa's slam freezes the ground solid.",
+voltfang:"A lightning-fast wolf crackling with electricity. Voltfang darts in, strikes and is gone in a flash.",
+verdantusk:"A forest mammoth with plants growing all over its back. Its tusks can uproot a whole hillside.",
+tidemaw:"A deep-sea monster with a gaping maw that fires blasts of crushing water pressure.",
+emberwing:"Pyrowl, a fire owl with wings of flame. It glides silently over battlefields and heals allies with warm embers.",
+titan_rex:"A colossal Tyrannosaurus rex, the biggest dinosaur ever discovered. Its bite can shake the ground.",
+tyrant:"The ruler of the dinosaur kingdom, a tyrannosaur king covered in battle scars from countless fights.",
+thunderwing:"Stormroc, a giant thunderbird whose wingbeats create thunderclaps and storms.",
+magmaback:"A tank-like beast with an armored back full of volcanic vents that erupt when it gets angry.",
+super_x2:"A flying fortress of the Japan Self-Defense Forces. Its Fire Mirror can reflect Godzilla's own breath back at him.",
+gotengo:"A flying battleship with a giant drill on its nose. It can tunnel through ice, rock and even monsters.",
+garuda:"A G-Force fighter jet that can dock with Mechagodzilla II to form Super Mechagodzilla.",
+mechani_kong:"A robot copy of King Kong, built by the villain Dr. Who to dig up the powerful Element X.",
+atlas_mender:"A custom repair mech that rebuilds damaged machines and patches up its teammates in the middle of battle.",
+stellaray:"A cosmic manta ray that glides through space, leaving trails of stardust that restore its allies.",
+viperon:"A giant cobra that rears up and spits burning venom across the battlefield.",
+bloomcannon:"A monstrous flower that fires blasts of energy from its blossom. Its vines snap at anything that gets too close.",
+g_fw:"The Godzilla of Final Wars. Freed from the ice of Antarctica, he defeated almost every monster the Xiliens could throw at him.",
+g_ultima:"The Godzilla of Godzilla Singular Point, a creature that bends time and space and grows stronger the longer it lives.",
+super_mg:"Mechagodzilla II and Garuda combined into one machine, with extra firepower and the ability to fly.",
+gorosaurus:"A powerful dinosaur from Monster Island, famous for his kangaroo kick.",
+kumonga:"A giant spider from Sollgel Island that traps enemies in sticky webs and stabs with its poison stinger.",
+zilla:"A fast, iguana-like monster from Final Wars that leapt across Sydney to challenge Godzilla, and lost very quickly.",
+gigan_fw:"Gigan revived by the Xiliens with twin chainsaws for hands. He is sharper and meaner than ever.",
+keizer:"Monster X's final form, a golden four-legged Ghidorah that can drain energy from its enemies.",
+desghidorah:"A three-headed fire dragon from space that drains the life from whole planets. Mothra Leo had to stop him.",
+dagahra:"A sea monster created to clean pollution that went horribly wrong. It releases poisonous starfish.",
+kingkong_62:"The King Kong who fought Godzilla in 1962. Electricity gives him extra strength.",
+gaira:"The green gargantua, a wild creature of the sea. He is Sanda's brother and his bitter enemy.",
+sanda:"The brown gargantua, a gentle mountain giant who protects people, even from his own brother.",
+godzillasaurus:"The dinosaur that would one day become Heisei Godzilla. In 1944, it protected soldiers stranded on Lagos Island.",
+ghidorah_gmk:"In GMK, King Ghidorah is one of the guardian monsters of Japan. Unlike other Ghidorahs, he is a hero.",
+shin2:"Shin Godzilla's second form, a gilled creature that crawled ashore in Tokyo and dragged itself through the streets.",
+shin3:"Shin Godzilla's third form. It rose onto two legs, turned red with heat, and kept on evolving.",
+baby_g:"A baby Godzilla who hatched from an egg found on Adonoa Island. He is curious, friendly and growing fast.",
+g_filius:"Godzilla Filius, a smaller Godzilla from the anime films. It is a fierce fighter that can still level a city.",
+gezora:"A giant cuttlefish taken over by a space amoeba. It can walk on land and hates the cold.",
+ganimes:"A giant crab controlled by a space amoeba. Its huge pincers can crush steel.",
+kamoebas:"A giant turtle controlled by a space amoeba. It pulls into its shell to shrug off attacks.",
+dogora:"A floating space jellyfish that feeds on carbon. It loves to snack on coal and diamonds.",
+gabara:"A bully monster from Monster Island with an electric touch that gives a nasty shock.",
+ion_dragon:"A winged Titan from Monarch: Legacy of Monsters that crackles with electricity and fires bolts of lightning.",
+frost_vark:"A burrowing ice Titan from Monarch: Legacy of Monsters, armored in frost-covered plates.",
+gorogong:"A furious, horned titan from GigaBash with molten rock fists. He charges into every fight with primal rage.",
+pipijuras:"A GigaBash alien invader with grabbing tentacles and a swarm of hovering drones.",
+thundatross:"A giant GigaBash robot built to hunt titans. It swings a huge sword charged with energy.",
+woolley:"A big, fluffy yeti titan from GigaBash's snowy peaks. Woolley is friendly, but very strong.",
+skorak:"A GigaBash crab-like titan that wears a giant horned skull as its shell.",
+gigaman:"A giant hero of justice from GigaBash who protects the city from rampaging titans.",
+rohanna:"An ancient flower monarch from GigaBash, whose roots run deep beneath the jungle.",
+rawa:"The GigaBash dragon king, wreathed in flames and wearing a bone skull mask.",
+zyva:"A GigaBash living crystal from Earth's core that shields its allies with gem barriers.",
+kongkrete:"A GigaBash titan made of concrete and steel that can rebuild its body from the city around it.",
+rojak:"R.O.J.A.K., a GigaBash combining robot piloted by a team, with a dragon head for an arm.",
+balzarr:"A shadowy panther from the Demon Star in GigaBash, with a blade on the tip of its tail.",
+mechajuras:"A GigaBash drilling war machine built in the image of Pipijuras.",
+gaya_gigaman:"Gigaman reborn in blue flames at his full power, from GigaBash: Final Ascension.",
+zargorah:"The Devourer of Stars from GigaBash: Final Ascension, an apex titan of horns and fangs.",
+kamacuras:"A giant praying mantis from Sollgel Island with razor-sharp scythe arms.",
+ebirah:"A giant lobster that guards Letchi Island and slices with its huge claws.",
+megalon:"The beetle god of Seatopia, an undersea kingdom. He has drill hands and fires lightning from his horn.",
+hedorah:"The Smog Monster, a creature born from pollution. It grows by feeding on sludge and smog.",
+gigan:"A cyborg space hunter from Nebula M with hooks for hands and a buzzsaw in its belly.",
+mg_showa:"The first Mechagodzilla, built by space aliens and disguised as Godzilla to fool the world.",
+ghidorah:"The original King Ghidorah, a three-headed golden space dragon that destroyed the civilization of Venus.",
+biollante:"A plant monster created from rose cells, Godzilla cells and the memory of a scientist's daughter.",
+battra:"The Black Mothra, an angry protector of the Earth who later joined forces with Mothra.",
+mkg:"King Ghidorah rebuilt with cybernetic armor in the 23rd century and sent back in time to stop Godzilla.",
+spacegodzilla:"A crystal monster born when Godzilla cells drifted through a black hole. It can grow crystals and float through the air.",
+destoroyah:"A monster born from tiny creatures mutated by the Oxygen Destroyer, the weapon that killed the first Godzilla.",
+megaguirus:"The queen of a swarm of giant dragonflies. She drains energy from Godzilla to power her attacks.",
+orga:"An alien life form that absorbed Godzilla's cells to grow giant, and even tried to swallow Godzilla whole.",
+monster_x:"A skeletal monster sent by the Xiliens. When pushed too far, it transforms into Keizer Ghidorah.",
+mg_city:"In the anime films, Mechagodzilla's nanometal grew into an entire fortress city built to fight Godzilla Earth.",
+ghidorah_v:"An otherworldly Ghidorah from the anime films that came from another dimension to devour planets.",
+meganulon:"A giant prehistoric dragonfly larva that crawls out of mines in big swarms.",
+shockirus:"A giant sea louse that latches onto its prey and drains its strength.",
+mantis:"A smaller Kamacuras that hunts in packs on Sollgel Island.",
+seatopian:"A guard of Seatopia, the undersea kingdom that sent Megalon to attack the surface.",
+hedorah_s:"A baby Hedorah born from polluted water. It grows quickly if it's not stopped.",
+bh_alien:"A soldier of the Black Hole Planet 3 aliens, the builders of the first Mechagodzilla.",
+kilaak:"A drone of the Kilaaks, aliens who once took control of all the monsters on Monster Island.",
+ti_drone:"An armored attack drone made of space titanium.",
+dorat:"A small, cute time-traveling creature that grows giant when exposed to radiation.",
+vine:"One of Biollante's snapping vines, tipped with a mouth full of teeth.",
+larva:"Battra in its larva form, fast and fierce, with a powerful horn.",
+crystal:"A crystal grown by SpaceGodzilla that blasts energy at anything nearby.",
+aggregate:"Small Destoroyah crab-forms that swarm together and can merge into something bigger.",
+meganula:"A grown-up flying form of Meganulon that drains energy and feeds it to Megaguirus.",
+millennian:"A clone of the Millennian alien, made from regrowing cells.",
+xilien:"A soldier from Planet X. The Xiliens sent monsters to attack Earth in Final Wars.",
+servum:"A winged creature from the anime films that swarms and bites in huge flocks.",
+nanometal:"A tiny drone made of self-building nanometal from Mechagodzilla City.",
+skullcrawler:"A two-legged reptile with a skull-shaped head from the depths of Skull Island.",
+muto_hatch:"A newly hatched MUTO, small but fast, that chirps with mini EMP pulses.",
+skar_ape:"A follower of Skar King from the Hollow Earth.",
+warbat:"A giant bat from the Hollow Earth that dives at its prey in the dark.",
+raptor:"A fast, clever raptor that hunts in packs.",
+trike:"A tough three-horned dinosaur that charges anything it sees as a threat.",
+ptero:"A cliff-dwelling pterosaur that dives from great heights.",
+ankylo:"An armored dinosaur with a club on its tail that can smash through rock.",
+magmacrab:"A crab with a shell of hardened lava that lives around volcanic vents.",
+stormeel:"A giant eel charged with lightning that zaps anything nearby.",
+sporebat:"A bat that spreads clouds of spores that help its friends heal.",
+rockgolem:"A lumbering giant made of rocks and rubble from collapsed buildings.",
+crystalbeetle:"A beetle with a crystal shell that sparkles and flashes in sunlight.",
+drillmole:"A burrowing machine with a drill for a nose that pops out from underground.",
+maser_tank:"A Japan Self-Defense Forces maser cannon tank, built to fire energy beams at kaiju.",
+sker_buffalo:"A giant moss-covered water buffalo from Skull Island. It's peaceful unless it's threatened.",
+mire_squid:"A huge squid from Skull Island's swamps that grabs prey with its tentacles.",
+spore_mantis:"A giant mantis from Skull Island that looks just like a fallen log.",
+psychovulture:"A fierce flying reptile from Skull Island that hunts in screeching flocks.",
+vulture:"A military flying unit that dives and strafes from the sky."
+};
+
+function dexEntryM(id){
+ const d=D(id),h=HD[id],k=S.kills[id]||0,own=!!S.heroes[id];
+ openM(`<div class="dtop"><div class="card" style="--rc:${rc(h?h.r:3)}">${art(id)}</div><div><div class="h" style="font-size:24px;line-height:1.1">${d.name}</div><div class="mut" style="margin-top:4px">${h?`${h.era} · ${'★'.repeat(h.r)}`:'Enemy creature'}</div><div class="mut" style="margin-top:2px">${EL[d.el].n} · ${ROLE[d.role].n}</div><div class="mut" style="margin-top:2px">${own?'Recruited':h&&h.src==='boss'?'Rival':h?'Not recruited yet':'Enemy'}${k?` · defeated ×${k}`:''}</div></div></div>
+ <p style="margin:14px 0 6px;line-height:1.5;font-size:15px">${BIO[id]||''}</p>
+ ${h&&SIG[id]?`<p class="mut" style="margin:6px 0 0;font-size:13px"><b>${SIG[id][1]}</b> — ${SIGD[SIG[id][0]]}</p>`:''}
+ <div class="row2" style="margin-top:14px"><button class="btn alt" data-a="dex" data-v="dex">Back to Kaiju-dex</button>${own?`<button class="btn" data-a="hero" data-v="${id}">Open monster</button>`:'<button class="btn alt" data-a="close">Close</button>'}</div>`);
+}
 function dexM(tab){
  const tabs=`<div class="row2" style="margin:8px 0 6px"><button class="btn sm ${tab==='ach'?'':'alt'}" data-a="dex" data-v="ach">Awards</button><button class="btn sm ${tab==='dex'?'':'alt'}" data-a="dex" data-v="dex">Kaiju-dex</button></div>`;
  if(tab==='ach'){openM(`<div class="h" style="font-size:24px">Awards</div>${tabs}${ACH.map((a,i)=>{const v=Math.min(a[1],ACHV[a[0]]()),done=!!S.achC[i];return`<div class="msn ${done?'done':''}"><div><b>${a[2]}</b><div class="mut" style="font-size:12px">${a[3]}</div><div class="bar"><i style="width:${v/a[1]*100}%"></i></div><small class="mut">${v}/${a[1]} · ${a[4]} crystals</small></div><button class="btn sm gold" data-a="achc" data-v="${i}" ${done||v<a[1]?'disabled':''}>${done?'Done':'Claim'}</button></div>`}).join('')}`);return}
  const ids=[...HL.map(a=>a[0]),...Object.keys(MD)],seen=ids.filter(id=>S.heroes[id]||S.kills[id]).length;
- openM(`<div class="h" style="font-size:24px">Kaiju-dex</div>${tabs}<p class="mut" style="margin:0 0 10px">${seen}/${ids.length} discovered. Defeat or recruit a monster to fill in its entry.</p>
- <div class="dxg">${ids.map(id=>{const k=S.kills[id]||0,own=!!S.heroes[id];return`<div class="dx ${own||k?'':'unseen'}">${art(id)}<b>${D(id).name}</b><small>${own?'Recruited':MD[id]?'Enemy':HD[id].src==='boss'?'Rival':'Ally'}${k?` · ×${k}`:''}</small></div>`}).join('')}</div>`);
+ openM(`<div class="h" style="font-size:24px">Kaiju-dex</div>${tabs}<p class="mut" style="margin:0 0 10px">${seen}/${ids.length} discovered. Defeat or recruit a monster to fill in its entry, then tap it to read its story.</p>
+ <div class="dxg">${ids.map(id=>{const k=S.kills[id]||0,own=!!S.heroes[id];return`<div class="dx ${own||k?'':'unseen'}" ${own||k?`data-a="dexe" data-v="${id}" style="cursor:pointer"`:''}>${art(id)}<b>${D(id).name}</b><small>${own?'Recruited':MD[id]?'Enemy':HD[id].src==='boss'?'Rival':'Ally'}${k?` · ×${k}`:''}</small></div>`}).join('')}</div>`);
 }
 function suggestTeam(vs){
  const ids=Object.keys(S.heroes);if(ids.length<3)return null;
@@ -1302,9 +1475,9 @@ function camp(){
   const foes=[...new Set(st[1].flat().map(t=>D(t.replace('!','')).name))].join(', ');
   return`<div class="stage ${b?'boss':''} ${ok?'':'locked'}" id="st-${k}">
    <div class="sno">${cc(c)}-${i+1}<small>Lv ${stLvl(c,i)+(H?HARDLV:0)}</small></div>
-   <div><div class="sname">${b?'<span class="boss-tag">BOSS</span>':''}${st[0]}</div><div class="sfoe">${foes}</div>
+   <div><div class="sname">${!H&&S.inv&&S.inv.c===c&&S.inv.i===i?'<span class="boss-tag" style="background:#ff3b2b">INVADED</span>':''}${b?'<span class="boss-tag">BOSS</span>':''}${st[0]}</div><div class="sfoe">${foes}</div>
     <div class="sdrop"><span class="mut" style="font-size:12px">Drops</span><span class="mini">${art(st[2])}</span><span style="font-size:12px">${D(st[2]).name}</span>${bossesOf(st).map(x=>`<span class="mini">${art(x)}</span><span style="font-size:12px">${D(x).name}</span>`).join('')}${HARDDROP[k]?(H?`<span class="mini">${art(HARDDROP[k])}</span><span style="font-size:12px;color:var(--gold);font-weight:800">${D(HARDDROP[k]).name} ★Hard bonus</span>`:`<span style="font-size:11px;color:#ff9b8a;font-weight:700">+ ${D(HARDDROP[k]).name} in Hard</span>`):''}${H?`<span class="mini" style="width:auto">${ic('core').replace('<svg','<svg width="18" height="18"')}</span><span style="font-size:12px">G-cores</span>`:''}</div></div>
-   <div class="sbtns">${stars(got)}<button class="btn sm" data-a="fight" data-v="${v}" ${ok?'':'disabled'}>Fight</button>
+   <div class="sbtns">${stars(got)}${!H&&S.inv&&S.inv.c===c&&S.inv.i===i?`<button class="btn sm" style="background:#ff3b2b" data-a="invgo">${D(S.inv.id).name}!</button>`:''}<button class="btn sm" data-a="fight" data-v="${v}" ${ok?'':'disabled'}>Fight</button>
     ${got===3?`<button class="btn alt sm" data-a="sweep" data-v="${v}">${ic('stam')}Sweep</button>`:''}</div></div>`}).join('')}</div>
  </div>`;
 }
@@ -1409,6 +1582,7 @@ function heroM0(id){
   <div class="stat"><div><b>${st.hp.toLocaleString()}</b><small>HP</small></div><div><b>${st.atk}</b><small>ATK</small></div><div><b>${st.df}</b><small>DEF</small></div><div><b>${st.spd}</b><small>SPD</small></div></div>
   ${up}
   ${SIG[id]?`<div class="panel" style="border-color:#8a6a10"><b style="color:#ffd76a">Signature · ${SIG[id][1]}</b><p style="margin:4px 0 0;font-size:14px">${SIGD[SIG[id][0]]}</p></div>`:''}
+  ${BIO[id]?`<div class="panel"><b>Story</b><p style="margin:4px 0 0;font-size:14px;line-height:1.45">${BIO[id]}</p></div>`:''}
   <div class="panel"><b>${ROLE[h.role].n} role</b><p class="mut" style="margin:4px 0 0;font-size:13px">${ROLEP[h.role]}</p></div>
   <div class="panel"><b>Moves</b>${[h.m[0],h.m[1],S2N[h.role],h.m[2]].map((m,i)=>`<div class="mv"><span class="k ${['','s','s','u'][i]}">${['Attack','Skill 1','Skill 2','Ultimate'][i]}</span><b>${m}</b><p>${moveDesc(h,i)}</p></div>`).join('')}</div>
   <div class="panel"><b>Picture</b><p class="mut" style="margin:4px 0 10px">Add a drawing or a photo of a toy. It shows on this card and as the monster in battle. Saved on this device only.</p><div class="row2"><label class="btn cy sm up">${ART[id]?'Change picture':'Add picture'}<input type="file" accept="image/*" data-up="${id}"></label>${ART[id]?`<button class="btn alt sm" data-a="rmart" data-v="${id}">Remove picture</button>`:''}${IMG[id]?`<button class="btn alt sm" data-a="artface" data-v="${id}" title="Which way the picture is drawn facing">Picture faces ${(S.artFace&&S.artFace[id])===-1?'left ⇠':'right ⇢'}</button>`:''}</div></div>
@@ -1518,7 +1692,33 @@ function mkSky(seed){
 }
 /* if the page reloads mid-battle (e.g. some app viewers reload on rotation), offer to jump back in */
 const LIVE='kaiju_kings_live';
-function resumeBattle(g){if(g.mode==='wb')return A.wbgo();if(g.mode==='surv')return startSurvival();if(g.mode==='ev')return startEvent(g.evi);if(g.mode==='trial')return startTrial(g.tid);if(g.mode==='raid'&&g.raid)return startRaid(g.raid.id,g.raid.tier);if(typeof g.c==='number')startStage(g.c,g.i,g.mode==='hard')}
+function resumeBattle(g){if(g.mode==='inv')return startInvasion();if(g.mode==='wb')return A.wbgo();if(g.mode==='surv')return startSurvival();if(g.mode==='ev')return startEvent(g.evi);if(g.mode==='trial')return startTrial(g.tid);if(g.mode==='raid'&&g.raid)return startRaid(g.raid.id,g.raid.tier);if(typeof g.c==='number')startStage(g.c,g.i,g.mode==='hard')}
+/* ---------- rival invasions: a roaming boss crashes into a stage you already cleared ---------- */
+const RIVALS=['spacegodzilla','skar','destoroyah','ghidorah','gigan_fw','monster_x','biollante','mg_showa','orga','megaguirus','ghidorah_mv','mg_mv','shimo','mkg','desghidorah','zargorah','balzarr','omnivora','titan_rex','g_gmk','hedorah','gigan'];
+const INVH=8;
+function invCheck(){
+ const now=Date.now();if(S.inv&&(now>S.inv.until||!HD[S.inv.id])){S.inv=null;S.invNext=now+30*60e3;save()}
+ if(S.inv||now<(S.invNext||0))return;
+ const cl=[];for(let c=0;c<CH.length;c++)for(let i=0;i<CH[c].st.length;i++)if(S.prog[c+'-'+i])cl.push([c,i]);
+ if(cl.length<3)return;
+ const [c,i]=cl[Math.floor(Math.random()*cl.length)],pool=RIVALS.filter(id=>HD[id]&&!bossesOf(CH[c].st[i]).includes(id));
+ S.inv={id:pool[Math.floor(Math.random()*pool.length)],c,i,until:now+INVH*3600e3};save();
+}
+const invLeft=()=>{const m=Math.max(0,Math.round((S.inv.until-Date.now())/60000));return m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`};
+function invBanner(){if(!S.inv)return'';const I=S.inv,st=CH[I.c].st[I.i];return`<div class="panel" style="border:2px solid #ff3b2b;background:linear-gradient(135deg,#3a0d0a,#1a1214);display:flex;gap:10px;align-items:center;margin-top:12px"><span class="mini" style="width:54px;height:54px;flex:none">${art(I.id)}</span><div style="flex:1;min-width:0"><b style="color:#ff6a4a;letter-spacing:.06em">INVASION!</b><div style="font-size:14px"><b>${D(I.id).name}</b> is attacking ${cc(I.c)}-${I.i+1} ${st[0]}</div><small class="mut">Leaves in ${invLeft()} · win crystals, gold &amp; ${D(I.id).name} shards</small></div><button class="btn sm" data-a="invgo">Fight</button></div>`}
+function invLvl(){const I=S.inv,[nc,ni]=nextStage();return Math.max(stLvl(I.c,I.i)+4,stLvl(nc,ni)+3)}
+function startInvasion(){
+ invCheck();const I=S.inv;if(!I)return toast('The invader has already left');
+ const st=CH[I.c].st[I.i],waves=st[1].map(w=>w.slice()),last=waves[waves.length-1],mins=last.filter(t=>t[0]!=='!');
+ waves[waves.length-1]=['!'+I.id,...(mins.length?mins:[st[1][0][0].replace('!','')]).slice(0,2)];
+ startBattle({mode:'inv',c:I.c,i:I.i,st:[st[0],waves,null],lvl:invLvl(),label:`Invasion · ${cc(I.c)}-${I.i+1} · ${D(I.id).name}`});
+}
+function invFinish(win){
+ const I=S.inv;
+ if(win&&I){const lv=invLvl(),cry=40,gold=1500+lv*120,sh=10;S.crystals+=cry;S.gold+=gold;S.shards[I.id]=(S.shards[I.id]||0)+sh;S.inv=null;S.invNext=Date.now()+2*3600e3;S.stat.inv=(S.stat.inv||0)+1;S.kills[I.id]=(S.kills[I.id]||0)+1;save();
+  openM(`<div class="h" style="font-size:30px;text-align:center">INVADER DEFEATED!</div><p class="mut" style="text-align:center;margin:6px 0 10px">${D(I.id).name} has been driven off ${CH[I.c].st[I.i][0]}.</p><div class="rw">${ic('gem')} ${cry} crystals</div><div class="rw">${ic('gold')} ${gold.toLocaleString()} gold</div><div class="rw"><span class="mini">${art(I.id)}</span> ${sh} ${D(I.id).name} shards</div><p class="mut" style="font-size:12px;margin:10px 0 0">Another rival will invade in a couple of hours.</p><button class="btn wide" style="margin-top:12px" data-a="leave">Back</button>`)}
+ else openM(`<div class="h" style="font-size:30px;text-align:center">DRIVEN BACK!</div><p class="mut" style="text-align:center;margin:6px 0 10px">${I?`${D(I.id).name} is still attacking for ${invLeft()}. Level up, swap your team, or bring a tank and try again.`:'The invader has left.'}</p><div class="row2"><button class="btn alt" data-a="leave">Back</button>${I?'<button class="btn" data-a="invgo">Try again</button>':''}</div>`);
+}
 function startStage(c,i,hard){
  const st=CH[c]&&CH[c].st[i];if(!st)return;
  if(hard?!hardUnlocked(c,i):!unlocked(c,i))return toast('Clear the previous stage first');
@@ -1787,7 +1987,7 @@ function tickSt(u,dt){
  u.inv=Math.max(0,u.inv-dt);u.lunge=Math.max(0,u.lunge-dt);u.cast=Math.max(0,(u.cast||0)-dt);u.ultT=Math.max(0,(u.ultT||0)-dt);u.land=Math.max(0,(u.land||0)-dt);u.flash=Math.max(0,u.flash-dt);
  if(u.kx||u.ky){u.x+=u.kx*dt;u.y+=u.ky*dt;const f=Math.pow(.02,dt);u.kx*=f;u.ky*=f;if(Math.abs(u.kx)<2)u.kx=0;if(Math.abs(u.ky)<2)u.ky=0}
 }
-const ENRM=['camp','hard','ev','raid'];
+const ENRM=['camp','hard','ev','raid','inv'];
 function step(dt){
  G.t+=dt;if(ENRM.includes(G.mode)&&G.t>100){if(!G.enr){banner('ENRAGE!');sfx('boom')}G.enr=Math.min(3,(G.t-100)*.05)}G.tagCd=Math.max(0,G.tagCd-dt);
  if(G.mode==='wb'){G.wbT-=dt;if(G.wbT<=0){G.wbT=0;return finish(true)}}G.shake=Math.max(0,G.shake-dt);
@@ -1954,6 +2154,7 @@ function hud(){
 function finish(win){
  if(G.done)return;G.done=true;try{localStorage.removeItem(LIVE)}catch(e){}G.atkHeld=false;cancelAnimationFrame(G.raf);draw();musicStop();sfx(win?'win':'lose');
  const lost=G.kos.size;setTimeout(()=>rpSnap('After '+(G&&G.label?G.label.split(' · ')[0]:'a battle')),0);
+ if(G.mode==='inv'){invFinish(win);return}
  if(G.mode==='wb'){wbCheck();const pc=Math.min(1,G.wbDmg/G.wbMax),tier=WBT.filter(x=>pc>=x).length,r=wbReward(tier);S.wb.best=Math.max(S.wb.best,pc);S.uranium+=r.ur;S.cores+=r.cores;S.gold+=r.gold;S.crystals+=r.cry;S.stat.wbtop=Math.max(S.stat.wbtop||0,tier);track('wb');save();
   openM(`<div class="h" style="font-size:28px;text-align:center">${tier?'TIME!':'TOO TOUGH!'}</div><p class="mut" style="text-align:center;margin:4px 0 8px">${G.label}</p><div class="bigstars" style="font-size:34px;letter-spacing:0">Tier ${tier}</div><p class="mut" style="text-align:center">${Math.round(G.wbDmg).toLocaleString()} damage · ${(pc*100).toFixed(1)}% of its health</p>${tier?`<div class="rw"><span style="width:20px;text-align:center;color:#ff5a7a;font-weight:900">U</span> ${r.ur} Red Uranium (you have ${S.uranium})</div><div class="rw">${ic('core')} ${r.cores} G-cores</div><div class="rw">${ic('gold')} ${r.gold.toLocaleString()} gold</div><div class="rw">${ic('gem')} ${r.cry} crystals</div>`:'<p class="mut">Deal at least 2% to earn rewards. Try today\'s rule element, upgrade G-cores, or bring a healer.</p>'}<div class="row2" style="margin-top:14px"><button class="btn alt" data-a="leave">Back</button><button class="btn" data-a="wbagain">Try again</button></div>`);return}
  if(G.mode==='surv'){const c=G.wave,best=S.surv.best||0,r=survReward(c,best);S.surv.best=Math.max(best,c);S.gold+=r.gold;S.cores+=r.cores;S.cells+=r.cells;S.uranium+=r.ur;S.frag+=r.frag;S.crystals+=r.cry;S.stat.surv=Math.max(S.stat.surv||0,c);
@@ -2015,6 +2216,8 @@ const A={
  spd:()=>{S.spd=S.spd===1?1.5:S.spd===1.5?2:1;save();$('#bspd').textContent=S.spd+'×'},
  quit:()=>{if(G&&G.mode==='surv'&&!G.done)return finish(false);leaveBattle()},
  leave:()=>leaveBattle(),
+  invgo:()=>{closeM();if(G)leaveBattle();startInvasion()},
+  dexe:v=>dexEntryM(v),
   artface:v=>{S.artFace=S.artFace||{};S.artFace[v]=(S.artFace[v]===-1)?1:-1;save();heroM(v);toast('Picture now treated as facing '+(S.artFace[v]===-1?'left':'right'))},
   resumego:()=>{let g=null;try{g=JSON.parse(localStorage.getItem(LIVE)||'null');localStorage.removeItem(LIVE)}catch(e){}closeM();if(g)resumeBattle(g)},
   resumeno:()=>{try{localStorage.removeItem(LIVE)}catch(e){}closeM()},
