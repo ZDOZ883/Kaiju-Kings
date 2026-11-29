@@ -1151,8 +1151,7 @@ function home(){
    <div class="wheel">${['atomic','bio','mech','cosmic','atomic'].map((e,i)=>`<span class="pill" style="color:${EL[e].c}">${ic(e).replace('<svg','<svg width="14" height="14"')} ${EL[e].n}</span>${i<4?'<span>›</span>':''}`).join('')}</div>
    <p class="mut" style="margin:8px 0 0">Each element deals +30% damage to the next one and −20% to the one before. Tap a monster above to swap your team.</p></div>
   <div class="panel"><h3 class="h">How to play</h3>
-   <p class="mut" style="margin:0">Fight through each era in <b>Campaign</b>. Every stage drops shards for one monster — farm them to recruit new allies and add stars. Beat a named foe and you start earning <b>their</b> shards too. Use <b>Summon</b> crystals for a chance at rare Godzillas. Feed G-cells to level up in <b>Roster</b>, and spend G-cores on gear. Clear a chapter to unlock <b>Hard mode</b>; beat a boss to unlock its <b>Boss Raid</b>.</p>
-   <button class="btn alt sm" style="margin-top:12px" data-a="reset">Start over</button></div>
+   <p class="mut" style="margin:0">Fight through each era in <b>Campaign</b>. Every stage drops shards for one monster — farm them to recruit new allies and add stars. Beat a named foe and you start earning <b>their</b> shards too. Use <b>Summon</b> crystals for a chance at rare Godzillas. Feed G-cells to level up in <b>Roster</b>, and spend G-cores on gear. Clear a chapter to unlock <b>Hard mode</b>; beat a boss to unlock its <b>Boss Raid</b>.</p></div>
  </div>`;
 }
 function homeExtras(){
@@ -1242,11 +1241,13 @@ function suggestM(vs){
   <div style="margin-top:6px">${tus.length?tus.map(x=>`<span class="pill" style="color:var(--gold);margin:3px 4px 3px 0">${x.n} · ${x.d}</span>`).join(''):'<span class="mut" style="font-size:13px">No team-ups in this lineup</span>'}</div></div>
  <button class="btn wide" style="margin-top:12px" data-a="useSugg" data-v="${t.join(',')}" ${same?'disabled':''}>${same?'This is already your team':'Use this team'}</button>`);
 }
+let RQ=0;
 function setM(){
  const rows=[['sfx','Attack & game sounds','Hits, beams, roars and button clicks'],['mus','Battle music','The looping theme during fights'],['cut','Ultimate close-up','The big banner and freeze when an ultimate fires'],['shake','Screen shake','Shaking on big hits and stomps'],['hifx','High-detail graphics','Smooth 60 fps, sharp drawing and glow effects. Turn off to save battery and keep the phone cooler (30 fps).']];
  openM(`<div class="h" style="font-size:24px">Settings</div>${G&&!G.done?'<p class="mut" style="margin:4px 0 0">Battle paused.</p>':''}
  ${rows.map(([k,n,d])=>{const on=S[k]!==false;return`<div class="msn"><div><b>${n}</b><div class="mut" style="font-size:12px">${d}</div></div><button class="btn sm ${on?'cy':'alt'}" data-a="set" data-v="${k}" style="min-width:74px">${on?'On':'Off'}</button></div>`}).join('')}
- <button class="btn wide" style="margin-top:12px" data-a="close">${G&&!G.done?'Resume battle':'Done'}</button>`);
+ <button class="btn wide" style="margin-top:12px" data-a="close">${G&&!G.done?'Resume battle':'Done'}</button>
+ ${G?'':`<details style="margin-top:18px"><summary class="mut" style="font-size:12px;cursor:pointer">Parent options</summary><div class="panel" style="margin-top:8px"><b>Start over</b><p class="mut" style="margin:4px 0 8px;font-size:12px">Erases all progress on this device. A restore point is saved first (Save &amp; load → Restore points).</p><button class="btn alt sm" data-a="reset">Start over…</button></div></details>`}`);
 }
 const RPKEY='kaiju_kings_rp';
 const b64e=t=>btoa(unescape(encodeURIComponent(t))),b64d=t=>decodeURIComponent(escape(atob(t)));
@@ -2003,8 +2004,8 @@ const A={
  daily:()=>{const t=new Date().toDateString();if(S.daily===t)return;S.daily=t;S.crystals+=300;S.cells+=5;S.stam+=30;save();render();toast('+300 crystals, +5 G-cells, +30 stamina')},
  refill:()=>openM(`<div class="h" style="font-size:24px">Refill stamina</div><p class="mut">Battles are free. Stamina is only used for sweeping (instant replays of 3★ stages). Spend 50 crystals for 40 stamina; it also refills by 1 every minute, up to ${MAXST}.</p><button class="btn wide" data-a="refillY" ${S.crystals<50?'disabled':''}>${ic('gem')} 50 → ${ic('stam')} 40</button>`),
  refillY:()=>{if(S.crystals<50)return;S.crystals-=50;S.stam+=40;save();closeM();render()},
- reset:()=>openM(`<div class="h" style="font-size:24px">Start over?</div><p class="mut">This erases every monster, shard and stage on this device.</p><div class="row2"><button class="btn alt" data-a="close">Keep playing</button><button class="btn" data-a="resetY">Erase</button></div>`),
- resetY:()=>{rpSnap('Before starting over',true);S=fresh();save();closeM();render()},
+ reset:()=>{const a=6+Math.floor(Math.random()*7),b=6+Math.floor(Math.random()*7);RQ=a*b;openM(`<div class="h" style="font-size:24px">Start over?</div><p class="mut">This erases every monster, shard and stage on this device.</p><p style="margin:10px 0 6px"><b>Parent check:</b> what is ${a} × ${b}?</p><input id="rq" class="ta" style="min-height:0;height:44px;font-size:18px" inputmode="numeric" autocomplete="off"><div class="row2" style="margin-top:10px"><button class="btn alt" data-a="close">Keep playing</button><button class="btn" data-a="resetY">Erase</button></div>`)},
+ resetY:()=>{const v=+(($('#rq')||{}).value||'').trim();if(!RQ||v!==RQ){toast('That answer is not right');return}RQ=0;rpSnap('Before starting over',true);S=fresh();save();closeM();render()},
  rmart:v=>{delete ART[v];saveArt();loadImg(v);render();heroM(v)},
  auto:()=>{S.auto=!S.auto;save();const b=$('#bauto');if(b)b.classList.toggle('on',S.auto)},
  spd:()=>{S.spd=S.spd===1?1.5:S.spd===1.5?2:1;save();$('#bspd').textContent=S.spd+'×'},
