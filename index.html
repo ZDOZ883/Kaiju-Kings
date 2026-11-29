@@ -264,6 +264,31 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
  #enr{top:100px!important}
  .hud .keys{display:none}
 }
+
+/* ---------- home polish ---------- */
+.hrow{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:10px;padding:10px 12px;border-radius:14px;background:#2a2410;border:1px solid #8a6a10}
+.hrow b{display:block}.hrow small{color:#e8d49a;font-size:12px}
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.qgrid button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 8px;border-radius:14px;background:#1a2226;border:1px solid #2c383e;color:inherit;font:700 12px/1.1 'Zen Kaku Gothic New',sans-serif;cursor:pointer}
+.qgrid button span{font-size:22px;line-height:1}
+.qgrid .dot{position:absolute;top:4px;right:8px;background:#e2382b;color:#fff;font-style:normal;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.mrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #ffffff10}
+.mrow:first-of-type{border-top:0}
+.mrow .mtx{flex:1;min-width:0}.mrow .mtx b{font-size:14px}.mrow .mtx small{margin-left:6px;font-size:11px}
+.mrow .bar{margin-top:5px;height:5px}
+.mrow.done{opacity:.55}.mrow .ok{color:#4ee06a;font-weight:900;font-size:18px;width:46px;text-align:center}
+.mrow .cnt{font-size:12px;width:46px;text-align:center}
+details.help summary{cursor:pointer;list-style:none}details.help summary::-webkit-details-marker{display:none}
+details.help summary::after{content:'▾';float:right;color:var(--mut,#9aa)}details.help[open] summary::after{content:'▴'}
+
+/* ---------- tidy-up pass ---------- */
+.sfoe{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbtns .btn{min-height:0;padding:7px 14px}
+.sbtns .sw{padding:4px 10px;font-size:12px}
+.grid.small{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(min-width:700px) and (min-height:560px){.grid.small{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
+.xbtn{flex-direction:column!important;gap:2px}
+.why{margin:6px 0 0;font-size:12px;color:#ffb27a;text-align:center}
 </style>
 </head>
 <body>
@@ -1130,7 +1155,7 @@ function render(){const y=window.scrollY;invCheck();renderTop();renderNav();({ho
 function nextStage(){for(let c=0;c<CH.length;c++)for(let i=0;i<8;i++)if(!S.prog[`${c}-${i}`])return[c,i];return[CH.length-1,7]}
 function home(){
  const [nc,ni]=nextStage(),ns=CH[nc].st[ni],L=D(S.party[0]),today=new Date().toDateString();
- const order=[1,0,2];
+ const order=[1,0,2],tus=activeTU(),ar=achReady(),dailyReady=S.daily!==today;
  $('#view').innerHTML=`
  <div class="poster"><div class="rays"></div><div class="sun"></div>
   <div class="ttl"><b class="h">KAIJU KINGS</b><span>怪獣王の島</span></div>
@@ -1138,36 +1163,34 @@ function home(){
   <div class="lineup">${order.map(s=>`<div class="slot">${s===0?'<span class="crown">LEADER</span>':''}${card(S.party[s],{a:'slot',v:s})}</div>`).join('')}</div>
  </div>
  <div class="wrap">${invBanner()}
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:${S.inv?12:0}px">
-   <div><div class="mut">Team power</div><div class="h" style="font-size:28px">${teamPower().toLocaleString()}</div></div>
-   <div class="mut" style="text-align:right;max-width:58%">Leader bonus: <b style="color:${EL[L.el].c}">+10% HP &amp; ATK</b> to ${EL[L.el].n} monsters</div>
+  <button class="btn big" style="margin-top:${S.inv?12:0}px" data-a="fight" data-v="${nc}-${ni}">Continue: ${cc(nc)}-${ni+1} ${ns[0]}<small>${CH[nc].n} · free to play</small></button>
+  ${dailyReady?`<div class="hrow gold"><div><b>Daily supplies ready</b><small>300 crystals · 5 G-cells · 30 stamina</small></div><button class="btn gold sm" data-a="daily">Claim</button></div>`:''}
+  <div class="qgrid">
+   <button data-a="dex" data-v="ach">${ar?`<i class="dot">${ar}</i>`:''}<span>🏆</span>Awards</button>
+   <button data-a="dex" data-v="dex"><span>📖</span>Kaiju-dex</button>
+   <button data-a="settings"><span>⚙️</span>Settings</button>
+   <button data-a="backup"><span>💾</span>Save</button>
   </div>
-  <button class="btn cy wide" style="margin-top:10px" data-a="sugg" data-v="">Suggest best team</button>
-  <button class="btn big" style="margin-top:10px" data-a="fight" data-v="${nc}-${ni}">Continue: ${cc(nc)}-${ni+1} ${ns[0]}<small>${CH[nc].n} · free to play</small></button>
+  <div class="panel"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px">
+    <div><div class="mut" style="font-size:12px">Team power</div><div class="h" style="font-size:26px;line-height:1">${teamPower().toLocaleString()}</div></div>
+    <div class="mut" style="text-align:right;font-size:12px;max-width:60%">Leader bonus: <b style="color:${EL[L.el].c}">+10% HP &amp; ATK</b> to ${EL[L.el].n}</div></div>
+   ${tus.length?`<div style="margin-top:8px">${tus.map(t=>`<span class="pill" style="color:var(--gold);margin:3px 4px 0 0">${t.n} · ${t.d}</span>`).join('')}</div>`:''}
+   <div class="row2" style="margin-top:10px"><button class="btn cy sm" data-a="sugg" data-v="">Suggest best team</button><button class="btn alt sm" data-a="tus">Team-ups${tus.length?` · ${tus.length} on`:''}</button></div>
+   <p class="mut" style="margin:8px 0 0;font-size:12px">Tap a monster up top to swap it out.</p></div>
   ${homeExtras()}
-  <div class="panel"><h3 class="h">Daily supply drop</h3>
-   <p class="mut" style="margin:0 0 10px">300 crystals, 5 G-cells and 30 stamina, once a day.</p>
-   <button class="btn gold wide" data-a="daily" ${S.daily===today?'disabled':''}>${S.daily===today?'Claimed — come back tomorrow':'Claim supplies'}</button></div>
-  <div class="panel"><h3 class="h">Element clash</h3>
-   <div class="wheel">${['atomic','bio','mech','cosmic','atomic'].map((e,i)=>`<span class="pill" style="color:${EL[e].c}">${ic(e).replace('<svg','<svg width="14" height="14"')} ${EL[e].n}</span>${i<4?'<span>›</span>':''}`).join('')}</div>
-   <p class="mut" style="margin:8px 0 0">Each element deals +30% damage to the next one and −20% to the one before. Tap a monster above to swap your team.</p></div>
-  <div class="panel"><h3 class="h">How to play</h3>
-   <p class="mut" style="margin:0">Fight through each era in <b>Campaign</b>. Every stage drops shards for one monster — farm them to recruit new allies and add stars. Beat a named foe and you start earning <b>their</b> shards too. Use <b>Summon</b> crystals for a chance at rare Godzillas. Feed G-cells to level up in <b>Roster</b>, and spend G-cores on gear. Clear a chapter to unlock <b>Hard mode</b>; beat a boss to unlock its <b>Boss Raid</b>.</p></div>
+  <details class="panel help"><summary><b>How to play</b><span class="mut"> · elements &amp; tips</span></summary>
+   <div class="wheel" style="margin-top:10px">${['atomic','bio','mech','cosmic','atomic'].map((e,i)=>`<span class="pill" style="color:${EL[e].c}">${ic(e).replace('<svg','<svg width="14" height="14"')} ${EL[e].n}</span>${i<4?'<span>›</span>':''}`).join('')}</div>
+   <p class="mut" style="margin:8px 0 0">Each element deals +30% damage to the next one and −20% to the one before.</p>
+   <p class="mut" style="margin:8px 0 0">Fight through each era in <b>Campaign</b>. Every stage drops shards for one monster — farm them to recruit new allies and add stars. Beat a named foe and you start earning <b>their</b> shards too. Use <b>Summon</b> crystals for a chance at rare Godzillas. Feed G-cells to level up in <b>Roster</b>, and spend G-cores on gear. Clear a chapter to unlock <b>Hard mode</b>; beat a boss to unlock its <b>Boss Raid</b>.</p></details>
  </div>`;
 }
 function homeExtras(){
- dmCheck();const allC=DM.every((m,i)=>S.dm.c[i]),tus=activeTU(),ar=achReady();
- return`<div class="panel"><h3 class="h">Daily missions</h3>
-  ${DM.map((m,i)=>{const p=Math.min(m.t,S.dm.p[m.k]||0),done=!!S.dm.c[i];return`<div class="msn ${done?'done':''}"><div><b>${m.n}</b><div class="bar"><i style="width:${p/m.t*100}%"></i></div><small class="mut">${p}/${m.t} · ${rTxt(m.r)}</small></div><button class="btn sm ${done?'alt':'gold'}" data-a="dmc" data-v="${i}" ${done||p<m.t?'disabled':''}>${done?'Done':'Claim'}</button></div>`}).join('')}
-  <div class="msn ${S.dm.c.all?'done':''}"><div><b>Finish all 6</b><small class="mut"> · 150 crystals</small></div><button class="btn sm gold" data-a="dmc" data-v="all" ${S.dm.c.all||!allC?'disabled':''}>${S.dm.c.all?'Done':'Claim'}</button></div>
-  <p class="mut" style="margin:6px 0 0;font-size:12px">New missions every day.</p></div>
- <div class="panel"><h3 class="h">Team-ups</h3>
-  ${tus.length?tus.map(t=>`<span class="pill" style="color:var(--gold);margin:3px 4px 3px 0">${t.n} · ${t.d}</span>`).join(''):'<p class="mut" style="margin:0">None active. Put famous partners on the same team for bonus stats.</p>'}
-  <button class="btn alt sm" style="margin-top:10px" data-a="tus">See all team-ups</button></div>
- <div class="panel"><div class="grid4">
-  <button class="btn alt sm" data-a="dex" data-v="ach">Awards${ar?` · ${ar} ready`:''}</button><button class="btn alt sm" data-a="dex" data-v="dex">Kaiju-dex</button>
-  <button class="btn alt sm" data-a="settings">Settings</button>
-  <button class="btn alt sm" data-a="backup">Save &amp; load</button></div></div>`;
+ dmCheck();const allC=DM.every((m,i)=>S.dm.c[i]),nDone=DM.filter((m,i)=>S.dm.c[i]).length,nReady=DM.filter((m,i)=>!S.dm.c[i]&&(S.dm.p[m.k]||0)>=m.t).length;
+ const right=(i,p,t,done)=>done?'<span class="ok">✓</span>':p>=t?`<button class="btn sm gold" data-a="dmc" data-v="${i}">Claim</button>`:`<span class="mut cnt">${p}/${t}</span>`;
+ return`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3 class="h" style="margin:0">Daily missions</h3><span class="mut" style="font-size:12px">${nReady?`<b style="color:var(--gold)">${nReady} to claim</b> · `:''}${nDone}/${DM.length} done</span></div>
+  ${DM.map((m,i)=>{const p=Math.min(m.t,S.dm.p[m.k]||0),done=!!S.dm.c[i];return`<div class="mrow ${done?'done':''}"><div class="mtx"><b>${m.n}</b><small class="mut">${rTxt(m.r)}</small><div class="bar"><i style="width:${p/m.t*100}%"></i></div></div>${right(i,p,m.t,done)}</div>`}).join('')}
+  <div class="mrow ${S.dm.c.all?'done':''}"><div class="mtx"><b>Finish all ${DM.length}</b><small class="mut">150 crystals</small></div>${S.dm.c.all?'<span class="ok">✓</span>':allC?'<button class="btn sm gold" data-a="dmc" data-v="all">Claim</button>':`<span class="mut cnt">${nDone}/${DM.length}</span>`}</div>
+  <p class="mut" style="margin:6px 0 0;font-size:12px">New missions every day.</p></div>`;
 }
 function raidView(){
  const L=raidList();
@@ -1476,9 +1499,9 @@ function camp(){
   return`<div class="stage ${b?'boss':''} ${ok?'':'locked'}" id="st-${k}">
    <div class="sno">${cc(c)}-${i+1}<small>Lv ${stLvl(c,i)+(H?HARDLV:0)}</small></div>
    <div><div class="sname">${!H&&S.inv&&S.inv.c===c&&S.inv.i===i?'<span class="boss-tag" style="background:#ff3b2b">INVADED</span>':''}${b?'<span class="boss-tag">BOSS</span>':''}${st[0]}</div><div class="sfoe">${foes}</div>
-    <div class="sdrop"><span class="mut" style="font-size:12px">Drops</span><span class="mini">${art(st[2])}</span><span style="font-size:12px">${D(st[2]).name}</span>${bossesOf(st).map(x=>`<span class="mini">${art(x)}</span><span style="font-size:12px">${D(x).name}</span>`).join('')}${HARDDROP[k]?(H?`<span class="mini">${art(HARDDROP[k])}</span><span style="font-size:12px;color:var(--gold);font-weight:800">${D(HARDDROP[k]).name} ★Hard bonus</span>`:`<span style="font-size:11px;color:#ff9b8a;font-weight:700">+ ${D(HARDDROP[k]).name} in Hard</span>`):''}${H?`<span class="mini" style="width:auto">${ic('core').replace('<svg','<svg width="18" height="18"')}</span><span style="font-size:12px">G-cores</span>`:''}</div></div>
+    <div class="sdrop"><span class="mut" style="font-size:12px">Drops</span><span class="mini">${art(st[2])}</span><span style="font-size:12px">${D(st[2]).name}</span>${bossesOf(st).filter(x=>x!==st[2]).map(x=>`<span class="mini" title="${D(x).name}">${art(x)}</span>`).join('')}${HARDDROP[k]?(H?`<span class="mini">${art(HARDDROP[k])}</span><span style="font-size:12px;color:var(--gold);font-weight:800">${D(HARDDROP[k]).name} ★Hard bonus</span>`:`<span style="font-size:11px;color:#ff9b8a;font-weight:700">+ ${D(HARDDROP[k]).name} in Hard</span>`):''}${H?`<span class="mini" style="width:auto">${ic('core').replace('<svg','<svg width="18" height="18"')}</span><span style="font-size:12px">G-cores</span>`:''}</div></div>
    <div class="sbtns">${stars(got)}${!H&&S.inv&&S.inv.c===c&&S.inv.i===i?`<button class="btn sm" style="background:#ff3b2b" data-a="invgo">${D(S.inv.id).name}!</button>`:''}<button class="btn sm" data-a="fight" data-v="${v}" ${ok?'':'disabled'}>Fight</button>
-    ${got===3?`<button class="btn alt sm" data-a="sweep" data-v="${v}">${ic('stam')}Sweep</button>`:''}</div></div>`}).join('')}</div>
+    ${got===3?`<button class="btn alt sm sw" data-a="sweep" data-v="${v}">${ic('stam')}Sweep</button>`:''}</div></div>`}).join('')}</div>
  </div>`;
 }
 function sum(){
@@ -1491,7 +1514,7 @@ function sum(){
   <button class="btn big" data-a="pull" data-v="10" ${S.crystals<1350?'disabled':''}>Summon ×10<small>${ic('gem')} 1,350 · one 4★ or better</small></button>
  </div>
  <button class="btn gold wide" style="margin-top:8px" data-a="free" ${S.free===today?'disabled':''}>${S.free===today?'Free summon used today':'Free daily summon'}</button>
- <button class="btn alt wide" style="margin-top:8px" data-a="xch">Shard Exchange<small>Trade spare shards from 7★ monsters · ${spareShards()} spare</small></button>
+ <button class="btn alt wide xbtn" style="margin-top:8px" data-a="xch"><span>Shard Exchange</span><small>Trade spare shards from 7★ monsters · ${spareShards()} spare</small></button>
   <div class="panel"><h3 class="h">Odds</h3>
   <div class="wheel"><span class="pill" style="color:var(--r5)">5★ 4%</span><span class="pill" style="color:var(--r4)">4★ 20%</span><span class="pill">3★ 76%</span></div>
   <p class="mut" style="margin:8px 0 0">A 5★ is guaranteed within <b style="color:var(--gold)">${40-S.pity}</b> more summons. Monsters you already own turn into shards (3★ +10, 4★ +20, 5★ +40). Villains and Burning Godzilla can't be summoned — farm them in Campaign.</p></div>
@@ -1504,10 +1527,10 @@ function ros(){
  $('#view').innerHTML=`<div class="wrap">
  <div class="chips">${['all','up','atomic','bio','mech','cosmic'].map(e=>`<button class="chip ${f===e?'on':''}" data-a="rf" data-v="${e}" style="${EL[e]?`color:${f===e?'#fff':EL[e].c}`:e==='up'&&f!=='up'?'color:var(--gold)':''}">${e==='all'?'All':e==='up'?`Upgrades · ${ups.length}`:EL[e].n}</button>`).join('')}</div>
  ${f==='up'&&!ups.length?'<p class="mut">No promotions or recruits ready yet. Farm shards in Campaign — each stage shows which monster it drops.</p>':''}
- <label class="btn cy wide up" style="margin:4px 0 12px">Add pictures — pick many, or the .zip<input type="file" accept="image/*,.zip,application/zip" multiple data-bulk="1"></label>
  <h3 class="h" style="margin:6px 0 10px">Your monsters · ${Object.keys(S.heroes).length}/${HL.length}</h3>
  <div class="grid">${own.map(id=>card(id)).join('')}</div>
- ${lock.length?`<h3 class="h" style="margin:18px 0 10px">Not yet recruited</h3><div class="grid">${lock.map(id=>card(id)).join('')}</div>`:''}
+ ${(()=>{const near=lock.filter(id=>(S.shards[id]||0)>0).slice(0,9),rest=lock.filter(id=>!near.includes(id));return`${near.length?`<h3 class="h" style="margin:18px 0 4px">Almost ready</h3><p class="mut" style="margin:0 0 10px;font-size:12px">Collecting shards for these — keep farming!</p><div class="grid">${near.map(id=>card(id)).join('')}</div>`:''}${rest.length?`<details class="panel help" style="margin-top:16px" ${f!=='all'?'open':''}><summary><b>Not yet recruited</b><span class="mut"> · ${rest.length} monsters</span></summary><div class="grid small" style="margin-top:12px">${rest.map(id=>card(id)).join('')}</div></details>`:''}`})()}
+ <label class="btn alt wide up" style="margin:16px 0 4px">Add pictures — pick many, or the .zip<input type="file" accept="image/*,.zip,application/zip" multiple data-bulk="1"></label>
  </div>`;
 }
 
@@ -1551,10 +1574,10 @@ function heroM0(id){
   const nx=o.st+1,pn=PROMO[nx],gc=nx*1500;
   up=`<div class="panel"><div style="display:flex;justify-content:space-between"><b>Level ${o.lv}${o.lv>=MAXLV?' (max)':''}</b><span class="mut">${o.xp}/${need(o.lv)} XP</span></div>
    <div class="bar" style="margin:6px 0 10px"><i style="width:${o.xp/need(o.lv)*100}%;background:var(--cy)"></i></div>
-   <div class="row2"><button class="btn cy sm" data-a="lvl" data-v="${id}:1" ${S.cells<1||o.lv>=MAXLV?'disabled':''}>${ic('cell')} Feed 1 cell</button><button class="btn cy sm" data-a="lvl" data-v="${id}:10" ${S.cells<1||o.lv>=MAXLV?'disabled':''}>${ic('cell')} Feed up to 10</button></div>
+   <div class="row2"><button class="btn cy sm" data-a="lvl" data-v="${id}:1" ${S.cells<1||o.lv>=MAXLV?'disabled':''}>${ic('cell')} Feed 1 cell</button><button class="btn cy sm" data-a="lvl" data-v="${id}:10" ${S.cells<1||o.lv>=MAXLV?'disabled':''}>${ic('cell')} Feed up to 10</button></div>${S.cells<1&&o.lv<MAXLV?'<p class="why">Out of G-cells — get more from daily supplies, missions and Hard mode</p>':''}
    <p class="mut" style="margin:6px 0 0">Each G-cell gives 200 XP. Fighting gives XP too.</p></div>
   <div class="panel"><div style="display:flex;justify-content:space-between"><b>Star rank ${o.st}/7</b><span class="mut">${ic('shard').replace('<svg','<svg width="14" height="14"')} ${sh}${pn?'/'+pn:''} shards</span></div>
-   ${pn?`<div class="bar" style="margin:6px 0 10px"><i style="width:${Math.min(100,sh/pn*100)}%"></i></div><button class="btn gold wide" data-a="promo" data-v="${id}" ${sh<pn||S.gold<gc?'disabled':''}>Promote to ${nx}★ · ${ic('gold')} ${gc.toLocaleString()}</button><p class="mut" style="margin:6px 0 0">Each star adds ${Math.round(STARK[h.r]*100)}% to every stat (rarer monsters grow faster).</p>`:'<p class="mut">Fully promoted. King of the Monsters!</p>'}</div>
+   ${pn?`<div class="bar" style="margin:6px 0 10px"><i style="width:${Math.min(100,sh/pn*100)}%"></i></div><button class="btn gold wide" data-a="promo" data-v="${id}" ${sh<pn||S.gold<gc?'disabled':''}>Promote to ${nx}★ · ${ic('gold')} ${gc.toLocaleString()}</button>${sh>=pn&&S.gold<gc?`<p class="why">Need ${(gc-S.gold).toLocaleString()} more gold</p>`:sh<pn?`<p class="why">Need ${pn-sh} more shards</p>`:''}<p class="mut" style="margin:6px 0 0">Each star adds ${Math.round(STARK[h.r]*100)}% to every stat (rarer monsters grow faster).</p>`:'<p class="mut">Fully promoted. King of the Monsters!</p>'}</div>
   <div class="panel"><div style="display:flex;justify-content:space-between"><b>G-Cores</b><span class="mut">${ic('core').replace('<svg','<svg width="14" height="14"')} ${S.cores} cores</span></div>
    ${GEAR.map(([k,n,stat])=>{const g=gearOf(id),lv=g[k],c=gearCost(lv);return`<div class="msn"><div><b>${n}</b> <span class="mut" style="font-size:12px">Lv ${lv}/${GMAX} · +${lv*4}% ${stat}</span><div class="bar"><i style="width:${lv/GMAX*100}%;background:#c084fc"></i></div></div>${lv>=GMAX?'<span class="mut">Max</span>':`<button class="btn cy sm" data-a="gear" data-v="${id}:${k}" ${S.cores<c.cores||S.gold<c.gold?'disabled':''}>${c.cores} cores · ${c.gold.toLocaleString()}g</button>`}</div>`}).join('')}
    <p class="mut" style="margin:6px 0 0;font-size:12px">G-cores drop from bosses, Hard mode, Boss Raids and daily missions.</p></div>
@@ -1705,7 +1728,7 @@ function invCheck(){
  S.inv={id:pool[Math.floor(Math.random()*pool.length)],c,i,until:now+INVH*3600e3};save();
 }
 const invLeft=()=>{const m=Math.max(0,Math.round((S.inv.until-Date.now())/60000));return m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`};
-function invBanner(){if(!S.inv)return'';const I=S.inv,st=CH[I.c].st[I.i];return`<div class="panel" style="border:2px solid #ff3b2b;background:linear-gradient(135deg,#3a0d0a,#1a1214);display:flex;gap:10px;align-items:center;margin-top:12px"><span class="mini" style="width:54px;height:54px;flex:none">${art(I.id)}</span><div style="flex:1;min-width:0"><b style="color:#ff6a4a;letter-spacing:.06em">INVASION!</b><div style="font-size:14px"><b>${D(I.id).name}</b> is attacking ${cc(I.c)}-${I.i+1} ${st[0]}</div><small class="mut">Leaves in ${invLeft()} · win crystals, gold &amp; ${D(I.id).name} shards</small></div><button class="btn sm" data-a="invgo">Fight</button></div>`}
+function invBanner(){if(!S.inv)return'';const I=S.inv,st=CH[I.c].st[I.i];return`<div class="panel" style="border:2px solid #ff3b2b;background:linear-gradient(135deg,#3a0d0a,#1a1214);display:flex;gap:10px;align-items:center;margin-top:12px"><span class="mini" style="width:44px;flex:none">${art(I.id)}</span><div style="flex:1;min-width:0"><b style="color:#ff6a4a;letter-spacing:.06em">INVASION!</b><div style="font-size:14px;line-height:1.3"><b>${D(I.id).name}</b> invaded ${cc(I.c)}-${I.i+1} ${st[0]}</div><small class="mut">${invLeft()} left · crystals, gold &amp; shards</small></div><button class="btn sm" data-a="invgo">Fight</button></div>`}
 function invLvl(){const I=S.inv,[nc,ni]=nextStage();return Math.max(stLvl(I.c,I.i)+4,stLvl(nc,ni)+3)}
 function startInvasion(){
  invCheck();const I=S.inv;if(!I)return toast('The invader has already left');
