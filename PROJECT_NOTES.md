@@ -9,7 +9,7 @@ A private, family-only Godzilla-universe hero-collector game (Marvel Future Figh
 - **Updating the game:** edit the file, test it, then publish to the artifact and push to the GitHub repo. Also send the owner the updated `.html` file.
 
 ## Content (as of 2026-11-29)
-- **Monsters:** 147 playable, about 38 minion types, 19 campaign chapters, plus Hard mode.
+- **Monsters:** 149 playable (incl. secret bosses Monster Zero and Dagon), about 38 minion types, 19 campaign chapters, plus Hard mode.
 - **Franchises:** Toho (Showa / Heisei / Millennium / Reiwa / anime), the MonsterVerse and Monarch Titans, GigaBash (all 15 original titans), Gamera, Ultraman Zero and Belial.
 - **Custom kaiju** (labeled "Custom · 2026", the owner's own designs, art built into the file):
   - The elemental animals: Basaltor, Tempestra, Corallus, Scrapjaw, Aegisaur, Omnivora, Infernox, Glaciursa, Voltfang, Verdantusk, Tidemaw, Pyrowl, Stormroc, Magmaback, Titan Rex, Tyrant King.
@@ -84,6 +84,28 @@ Boss Raid, World Boss, Weekly Events, Survival, Trial of Kings, **Rival Invasion
 - **Performance:** battles are capped at 60 fps. Settings has a battery saver (High-detail graphics off = 30 fps).
 - **Parental reset:** Start over is under Settings → Parent options, behind a multiplication check.
 - **Scrolling:** the scroll position is kept after upgrades, re-renders, battles and tab switches.
+
+## Endgame (added 2026-12-03)
+- **Where:** an **ENDGAME** button on the Base screen. It unlocks after 40 cleared stages or the first Tier-3 monster.
+- **Modes:**
+  - **Endless Tower:** floors get steeper as you climb. A maxed team hits a wall around floor 90–100.
+  - **Nightmare:** every Hard stage, plus 55 levels, with a twist per stage. 3 stars = win, no knockouts, under 1:30.
+  - **Weekly Gauntlet:** 10 boss fights, no healing, a new lineup each week.
+  - **Boss Rush:** every chapter finale boss in a row, timed.
+  - **Draft:** pick 3 of 6 random monsters at Lv 55, 6★, and win 5 fights in a row.
+  - **Secret bosses:** Monster Zero unlocks at Tower floor 30. Dagon unlocks at 40 Nightmare stars or after a Boss Rush win.
+- **Challenge modifiers:** no tanks, 4★ and below, fast foes, lone kaiju. Each adds +25% rewards.
+- **Progression:**
+  - **Awakening (Tier 4):** +15% stats, ultimates charge 20% faster, a golden aura. Costs 12 Awakening Stones and 250k gold.
+  - **Mastery:** +0.5% stats per level, level = floor(sqrt(wins ÷ 2)), no cap.
+- **Records & titles:** endgame records, fastest stage clears and selectable titles.
+- **State:** `S.end`, `S.awk`, `S.stones`, `S.mast`, `S.mods`, `S.title`, `S.rec.fast`.
+- **Difficulty knobs:** set in `startTower`, `startNightmare`, `startGauntlet`, `startRush`, `startSecret` and `startDraftFloor`:
+  - `lvl`: enemy level
+  - `fk`: health and attack multiplier
+  - `ak`: extra attack multiplier
+  - `bossK`: extra boss health multiplier
+- **Tuned so a maxed team:** reaches about 7–9 of 10 Gauntlet fights, wins Boss Rush about 2 in 3, wins Monster Zero about 1 in 3, Dagon about 3 in 4, and the hardest Nightmare stage about 1 in 3.
 
 ## Ideas not built yet
 - **New monster:** Dagon (MonsterVerse Godzilla ancestor killed by MUTO Prime) with an "Ancient Rivals" stage.
