@@ -86,7 +86,7 @@ Boss Raid, World Boss, Weekly Events, Survival, Trial of Kings, **Rival Invasion
 - **Scrolling:** the scroll position is kept after upgrades, re-renders, battles and tab switches.
 
 ## Endgame (added 2026-12-03)
-- **Where:** an **ENDGAME** button on the Base screen. It unlocks after 40 cleared stages or the first Tier-3 monster.
+- **Where:** an **ENDGAME** button in the **Modes** tab. It unlocks after 40 cleared stages or the first Tier-3 monster.
 - **Modes:**
   - **Endless Tower:** floors get steeper as you climb. A maxed team hits a wall around floor 90–100.
   - **Nightmare:** every Hard stage, plus 55 levels, with a twist per stage. 3 stars = win, no knockouts, under 1:30.
@@ -97,7 +97,7 @@ Boss Raid, World Boss, Weekly Events, Survival, Trial of Kings, **Rival Invasion
 - **Challenge modifiers:** no tanks, 4★ and below, fast foes, lone kaiju. Each adds +25% rewards.
 - **Progression:**
   - **Awakening (Tier 4):** +15% stats, ultimates charge 20% faster, a golden aura. Costs 12 Awakening Stones and 250k gold.
-  - **Mastery:** +0.5% stats per level, level = floor(sqrt(wins ÷ 2)), no cap.
+  - **Mastery:** +0.1% stats per level, level = floor(sqrt(wins ÷ 2)), no cap.
 - **Records & titles:** endgame records, fastest stage clears and selectable titles.
 - **State:** `S.end`, `S.awk`, `S.stones`, `S.mast`, `S.mods`, `S.title`, `S.rec.fast`.
 - **Difficulty knobs:** set in `startTower`, `startNightmare`, `startGauntlet`, `startRush`, `startSecret` and `startDraftFloor`:
@@ -106,6 +106,19 @@ Boss Raid, World Boss, Weekly Events, Survival, Trial of Kings, **Rival Invasion
   - `ak`: extra attack multiplier
   - `bossK`: extra boss health multiplier
 - **Tuned so a maxed team:** reaches about 7–9 of 10 Gauntlet fights, wins Boss Rush about 2 in 3, wins Monster Zero about 1 in 3, Dagon about 3 in 4, and the hardest Nightmare stage about 1 in 3.
+
+## Navigation (updated 2026-12-03)
+- **Bottom tabs:** Base · Campaign · Modes · Summon · Roster.
+- **Campaign:** the "All chapters" picker groups chapters in `CHG`, ordered easiest first within each group:
+  - Main Story
+  - Toho Side Stories
+  - MonsterVerse
+  - Crossovers
+  - Originals
+  - Champions
+- **CHORDER:** built from `CHG`.
+- **Continue:** goes to the next unlocked Main Story stage first, then the easiest unlocked side chapter.
+- **Modes tab:** the invasion banner, World Boss, Weekly Event, Boss Raid, Survival, a Trial of Kings note, and the Endgame entry. The sub-view is stored in `S.mtab`.
 
 ## Ideas not built yet
 - **New monster:** Dagon (MonsterVerse Godzilla ancestor killed by MUTO Prime) with an "Ancient Rivals" stage.

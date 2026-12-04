@@ -28,7 +28,7 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 .res small{font-weight:500;color:var(--mut);font-size:11px}
 .plus{margin-left:auto;width:20px;height:20px;border-radius:50%;background:var(--red);font-weight:900;line-height:20px;font-size:14px;flex:none}
 /* nav */
-.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:#0a0f10;border-top:1px solid var(--line);padding-bottom:var(--safeB)}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:#0a0f10;border-top:1px solid var(--line);padding-bottom:var(--safeB)}
 .nav button{padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--mut);min-height:60px}
 .nav svg{width:24px;height:24px}
 .nav button.on{color:var(--ink)}.nav button.on svg{color:var(--sun)}
@@ -289,6 +289,17 @@ details.help summary::after{content:'▾';float:right;color:var(--mut,#9aa)}deta
 @media(min-width:700px) and (min-height:560px){.grid.small{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
 .xbtn{flex-direction:column!important;gap:2px}
 .why{margin:6px 0 0;font-size:12px;color:#ffb27a;text-align:center}
+
+/* ---------- navigation v2 ---------- */
+.chsel{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;background:#1a2226;border:1px solid #2c383e;color:inherit;font:inherit;cursor:pointer;position:relative;margin-bottom:12px}
+.chsel b{font-size:18px}.chsel .chv{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:var(--red,#e2382b);color:#fff;font-weight:800;font-size:12px;padding:7px 10px;border-radius:10px}
+.chrow,.mcard{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px 10px 0;margin:6px 0;border-radius:14px;background:#1a2226;border:1px solid #2c383e;color:inherit;font:inherit;cursor:pointer;overflow:hidden}
+.chrow.on{border-color:var(--gold)}.chrow.off{opacity:.5}
+.chrow b,.mcard b{display:block;font-size:15px}.chrow small,.mcard small{display:block;color:var(--mut,#9aa);font-size:12px;margin-top:2px}
+.chbar,.mbar{width:6px;align-self:stretch;border-radius:0 4px 4px 0;flex:none}
+.chst,.mst{font-size:12px;white-space:nowrap;color:var(--mut,#9aa)}
+.msec{margin:16px 0 4px;font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--gold)}
+.nav button{min-width:0}
 </style>
 </head>
 <body>
@@ -307,6 +318,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 /* ---------- icons ---------- */
 const I={
+ modes:'<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M4 4l9 9M4 4h4M4 4v4M20 4l-9 9M20 4h-4M20 4v4M8 16l-4 4M16 16l4 4M7 13l4 4M17 13l-4 4"/>',
  brawler:'<path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M5 20 13 4M10 21 18 6M15 22 21 10"/>',
  tank:'<path fill="currentColor" d="M12 2 21 5v7c0 5-4 9-9 10-5-1-9-5-9-10V5z"/>',
  blaster:'<path fill="currentColor" d="M13 2 4 14h7l-1 8 10-13h-7z"/>',
@@ -703,7 +715,8 @@ const CH=[
 ];
 const cc=c=>CH[c].code||String(c+1);
 const WILD={4:['sker_buffalo','mire_squid','spore_mantis','psychovulture'],0:['raptor','ptero','trike','ankylo'],1:['crystalbeetle','stormeel','magmacrab','maser_tank'],2:['rockgolem','drillmole','crystalbeetle','maser_tank'],3:['sporebat','magmacrab','stormeel','rockgolem'],};
-const CHORDER=[5,0,8,1,15,16,12,2,13,17,3,10,4,11,14,6,9,7,18];
+const CHG=[['Main Story','The core Godzilla saga, era by era',[0,1,2,3,4]],['Toho Side Stories','Classic films and legends',[8,17,13,15,10,16]],['MonsterVerse','More Titans from Monarch',[11,14]],['Crossovers','Gamera and GigaBash',[12,9]],['Originals','Wild creatures and custom kaiju',[5,6,7]],['Champions','The ultimate test',[18]]];
+const CHORDER=CHG.flatMap(g=>g[2]);
 const bossOf=st=>{for(const w of st[1])for(const t of w)if(t[0]==='!')return t.slice(1);return null};
 const bossesOf=st=>st[1].flat().filter(t=>t[0]==='!').map(t=>t.slice(1));
 const stLvl=(c,i)=>CH[c].base+Math.floor(i*1.65);
@@ -1219,7 +1232,7 @@ function stats(id,lv,st,mode){
  if(mode==='boss'&&BOSSTUNE[id]){hp*=BOSSTUNE[id];atk*=BOSSTUNE[id]}
  return{hp:Math.round(hp),atk:Math.round(atk),df:Math.round(df),spd}
 }
-const heroStats=id=>{const o=S.heroes[id],s=stats(id,o.lv,o.st,'hero'),g=gearOf(id);s.hp=Math.round(s.hp*(1+.04*g.h));s.atk=Math.round(s.atk*(1+.04*g.a));s.df=Math.round(s.df*(1+.04*g.d));if(S.t2[id]){const m=S.t3[id]?1.5:1.25;s.hp=Math.round(s.hp*m);s.atk=Math.round(s.atk*m);s.df=Math.round(s.df*m)}{const m=(S.awk&&S.awk[id]?1.15:1)*(1+.005*mlv(id));if(m!==1){s.hp=Math.round(s.hp*m);s.atk=Math.round(s.atk*m);s.df=Math.round(s.df*m)}}return s};
+const heroStats=id=>{const o=S.heroes[id],s=stats(id,o.lv,o.st,'hero'),g=gearOf(id);s.hp=Math.round(s.hp*(1+.04*g.h));s.atk=Math.round(s.atk*(1+.04*g.a));s.df=Math.round(s.df*(1+.04*g.d));if(S.t2[id]){const m=S.t3[id]?1.5:1.25;s.hp=Math.round(s.hp*m);s.atk=Math.round(s.atk*m);s.df=Math.round(s.df*m)}{const m=(S.awk&&S.awk[id]?1.15:1)*(1+.001*mlv(id));if(m!==1){s.hp=Math.round(s.hp*m);s.atk=Math.round(s.atk*m);s.df=Math.round(s.df*m)}}return s};
 const power=s=>Math.round(s.hp/8+s.atk*3+s.df*2);
 const teamPower=()=>S.party.reduce((a,id)=>a+power(heroStats(id)),0);
 
@@ -1254,15 +1267,15 @@ function renderTop(){
  $('#top').innerHTML=`<div class="res">${ic('stam')}${S.stam}/${MAXST}${left}<button class="plus" data-a="refill" aria-label="Refill stamina">+</button></div><div class="res">${ic('gem')}${S.crystals}</div><div class="res">${ic('gold')}${S.gold>=1e5?Math.floor(S.gold/1000)+'k':S.gold}</div><div class="res">${ic('cell')}${S.cells}</div>`;
 }
 function renderNav(){
- const t=[['home','Base','home'],['camp','Campaign','map'],['sum','Summon','sum'],['ros','Roster','ros']];
+ const t=[['home','Base','home'],['camp','Campaign','map'],['modes','Modes','modes'],['sum','Summon','sum'],['ros','Roster','ros']];
  const up=upgradeIds().length;
- $('#nav').innerHTML=t.map(([k,n,i])=>`<button class="${S.tab===k?'on':''}" data-a="tab" data-v="${k}" style="position:relative">${k==='ros'&&up?`<span class="ndot">${up}</span>`:''}${k==='home'&&(dmReady()+achReady())?`<span class="ndot">${dmReady()+achReady()}</span>`:''}${ic(i)}${n}</button>`).join('');
+ $('#nav').innerHTML=t.map(([k,n,i])=>`<button class="${S.tab===k?'on':''}" data-a="tab" data-v="${k}" style="position:relative">${k==='ros'&&up?`<span class="ndot">${up}</span>`:''}${k==='modes'&&S.inv?'<span class="ndot">!</span>':''}${k==='home'&&(dmReady()+achReady())?`<span class="ndot">${dmReady()+achReady()}</span>`:''}${ic(i)}${n}</button>`).join('');
 }
 const SCR={};
-function render(){const y=window.scrollY;invCheck();renderTop();renderNav();({home,camp,sum,ros})[S.tab]();if(y)window.scrollTo(0,y)}
+function render(){const y=window.scrollY;invCheck();renderTop();renderNav();const V={home,camp,modes,sum,ros};if(!V[S.tab])S.tab='home';V[S.tab]();if(y)window.scrollTo(0,y)}
 
 /* ---------- views ---------- */
-function nextStage(){for(let c=0;c<CH.length;c++)for(let i=0;i<8;i++)if(!S.prog[`${c}-${i}`])return[c,i];return[CH.length-1,7]}
+function nextStage(){for(const c of CHORDER){if(CH[c].simple)continue;for(let i=0;i<CH[c].st.length;i++)if(!S.prog[`${c}-${i}`]){if(unlocked(c,i))return[c,i];break}}for(const c of CHORDER)for(let i=0;i<CH[c].st.length;i++)if(!S.prog[`${c}-${i}`]&&unlocked(c,i))return[c,i];return[0,7]}
 function home(){
  const [nc,ni]=nextStage(),ns=CH[nc].st[ni],L=D(S.party[0]),today=new Date().toDateString();
  const order=[1,0,2],tus=activeTU(),ar=achReady(),dailyReady=S.daily!==today;
@@ -1272,8 +1285,8 @@ function home(){
   <div class="city">${skyline(7)}</div>
   <div class="lineup">${order.map(s=>`<div class="slot">${s===0?'<span class="crown">LEADER</span>':''}${card(S.party[s],{a:'slot',v:s})}</div>`).join('')}</div>
  </div>
- <div class="wrap">${invBanner()}
-  <button class="btn big" style="margin-top:${S.inv?12:0}px" data-a="fight" data-v="${nc}-${ni}">Continue: ${cc(nc)}-${ni+1} ${ns[0]}<small>${CH[nc].n} · free to play</small></button>${endOn()?`<button class="btn wide" style="margin-top:8px;background:linear-gradient(135deg,#5a0f12,#2a0a2a);border:2px solid #ffd76a" data-a="endm">ENDGAME<small>Tower floor ${S.end.tower} · ✦ ${S.stones} Awakening Stones</small></button>`:''}
+ <div class="wrap"><button class="btn big" data-a="fight" data-v="${nc}-${ni}">Continue: ${cc(nc)}-${ni+1} ${ns[0]}<small>${CH[nc].n} · free to play</small></button>${S.inv?`<div style="margin-top:12px">${invBanner()}</div>`:''}
+  
   ${dailyReady?`<div class="hrow gold"><div><b>Daily supplies ready</b><small>300 crystals · 5 G-cells · 30 stamina</small></div><button class="btn gold sm" data-a="daily">Claim</button></div>`:''}
   <div class="qgrid">
    <button data-a="dex" data-v="ach">${ar?`<i class="dot">${ar}</i>`:''}<span>🏆</span>Awards</button>
@@ -1616,8 +1629,32 @@ function backupM(){
  <div class="panel"><b>Restore points</b><p class="mut" style="margin:4px 0 4px;font-size:13px">Saved automatically after battles (every 15 minutes or so) and before any import or reset.</p>
   ${rps.length?rps.map((r,k)=>`<div class="msn"><div><b style="font-size:13px">${r.label}</b><div class="mut" style="font-size:12px">${ago(r.t)} · ${r.n} monsters · team power ${Number(r.pw||0).toLocaleString()}</div></div><button class="btn alt sm" data-a="rpload" data-v="${k}">Restore</button></div>`).join(''):'<p class="mut" style="font-size:13px;margin:0">None yet — play a battle and one will appear.</p>'}</div>`);
 }
+const chProg=c=>{const n=CH[c].st.length;let g=0;for(let i=0;i<n;i++)g+=S.prog[c+'-'+i]||0;return[g,n*3]};
+function chapM(){
+ openM(`<div class="h" style="font-size:24px">Chapters</div><p class="mut" style="margin:2px 0 10px">Grouped by story, easiest first within each group.</p>${CHG.map(([n,d,ids])=>`<div style="margin:12px 0 6px"><b style="letter-spacing:.06em;font-size:13px;color:var(--gold)">${n.toUpperCase()}</b> <span class="mut" style="font-size:12px">· ${d}</span></div>${ids.map(c=>{const C=CH[c],ok=unlocked(c,0),[g,t]=chProg(c),fresh=ok&&g===0,done=g===t;return`<button class="chrow ${c===S.ch?'on':''} ${ok?'':'off'}" data-a="chap" data-v="${c}"><span class="chbar" style="background:${C.a}"></span><span style="flex:1;min-width:0"><b>${C.n}</b><small>${C.era} · Lv ${C.base}+</small></span><span class="chst">${ok?(done?'<b style="color:var(--gold)">★ Done</b>':fresh?'<b style="color:#7df08e">NEW</b>':`★ ${g}/${t}`):'🔒'}</span></button>`}).join('')}`).join('')}`,'chap');
+}
+function modes(){
+ const card=(v,title,sub,status,ok,col)=>`<button class="mcard" data-a="mtab" data-v="${v}" ${ok?'':'style="opacity:.55"'}><span class="mbar" style="background:${col}"></span><span style="flex:1;min-width:0"><b>${title}</b><small>${sub}</small></span><span class="mst">${status}</span></button>`;
+ if(S.mtab){const v={raid:raidView,wb:wbView,ev:evView,surv:survView}[S.mtab];if(v){$('#view').innerHTML=`<div class="wrap"><button class="btn alt sm" style="margin-bottom:10px" data-a="mtab" data-v="">‹ All modes</button>${v()}</div>`;return}S.mtab=''}
+ const eo=endOn();
+ $('#view').innerHTML=`<div class="wrap">
+ <div class="h" style="font-size:26px;margin:4px 0 2px">Battle Modes</div><p class="mut" style="margin:0 0 10px">Everything outside the campaign.</p>
+ ${invBanner()}
+ <div class="msec">EVERY DAY</div>
+ ${card('wb','World Boss','A new giant boss every day · deal damage for Red Uranium',wbUnlocked()?`${(wbCheck(),Math.max(0,WBTRIES-S.wb.tries))} tries left`:'🔒',wbUnlocked(),'#b3141b')}
+ ${card('ev','Weekly Event',evNow().n+' · featured monster shards','Live now',true,'#2a7fd4')}
+ <div class="msec">ANY TIME</div>
+ ${card('raid','Boss Raid','Rematch bosses you have beaten · endless tiers',raidList().length?`${raidList().length} bosses`:'🔒',raidList().length>0,'#8a6a10')}
+ ${card('surv','Survival','Endless waves · how long can you last?',`Best ${S.surv.best||0}`,true,'#3a8a3a')}
+ <div class="panel" style="display:flex;gap:10px;align-items:center"><span style="font-size:26px">👑</span><div><b>Trial of Kings</b><div class="mut" style="font-size:12px">The Tier-3 test. Start it from a Tier-2 monster's page in Roster.</div></div></div>
+ <div class="msec">ENDGAME</div>
+ ${eo?`<button class="btn wide" style="background:linear-gradient(135deg,#5a0f12,#2a0a2a);border:2px solid #ffd76a" data-a="endm">ENDGAME<small>Tower ${S.end.tower} · Nightmare · Gauntlet · Boss Rush · Draft · Secret bosses · Awakening</small></button>`:`<div class="panel"><b>🔒 Endgame</b><div class="mut" style="font-size:12px">Clear 40 campaign stages or reach Tier 3 with any monster to unlock the Endless Tower, Nightmare, the Weekly Gauntlet and more.</div></div>`}
+ </div>`;
+}
 function camp(){
- const chips=`<div class="chips" id="chips">${CHORDER.map(k=>{const x=CH[k];return`<button class="chip ${k===S.ch?'on':''} ${unlocked(k,0)?'':'off'}" data-a="chap" data-v="${k}">${x.code==='W'||x.code==='S'||x.code==='L'||'FRDPT'.includes(x.code||'-')&&x.code?'':x.code==='G'?'GigaBash · ':x.code==='M'||x.code==='H'?'MonsterVerse · ':x.code==='K'?'Gamera · ':x.code==='C'||x.code==='E'?'Custom · ':'Ch '+cc(k)+' · '}${x.n}<small>${x.era} · Lv ${x.base}+</small></button>`}).join('')}<button class="chip ${S.ch===-1?'on':''} ${raidList().length?'':'off'}" data-a="chap" data-v="-1">Boss Raid<small>Endless tiers</small></button><button class="chip ${S.ch===-2?'on':''} ${wbUnlocked()?'':'off'}" data-a="chap" data-v="-2">World Boss<small>New boss daily</small></button><button class="chip ${S.ch===-3?'on':''}" data-a="chap" data-v="-3">Weekly Event<small>${evNow().n}</small></button><button class="chip ${S.ch===-4?'on':''}" data-a="chap" data-v="-4">Survival<small>Endless waves</small></button></div>`;
+ if(S.ch<0||!CH[S.ch]){S.ch=0}
+ const cg=CHG.find(g=>g[2].includes(S.ch)),pg=chProg(S.ch);
+ const chips=`<button class="chsel" data-a="chapm"><span class="mut" style="font-size:11px;letter-spacing:.08em">${cg?cg[0].toUpperCase():''}</span><b style="font-size:15px">Chapter ${cg?cg[2].indexOf(S.ch)+1:1} of ${cg?cg[2].length:1} · ★ ${pg[0]}/${pg[1]}</b><span class="chv">All chapters ▾</span></button>`;
  if(S.ch===-1){$('#view').innerHTML=`<div class="wrap">${chips}${raidView()}</div>`;return}
  if(S.ch===-2){$('#view').innerHTML=`<div class="wrap">${chips}${wbView()}</div>`;return}
  if(S.ch===-3){$('#view').innerHTML=`<div class="wrap">${chips}${evView()}</div>`;return}
@@ -1739,7 +1776,7 @@ function heroM0(id){
   <div class="stat"><div><b>${st.hp.toLocaleString()}</b><small>HP</small></div><div><b>${st.atk}</b><small>ATK</small></div><div><b>${st.df}</b><small>DEF</small></div><div><b>${st.spd}</b><small>SPD</small></div></div>
   ${up}
   ${SIG[id]?`<div class="panel" style="border-color:#8a6a10"><b style="color:#ffd76a">Signature · ${SIG[id][1]}</b><p style="margin:4px 0 0;font-size:14px">${SIGD[SIG[id][0]]}</p></div>`:''}
-  ${o?`<div class="panel" style="display:flex;justify-content:space-between;gap:8px"><div><b>Mastery ${mlv(id)}</b><div class="mut" style="font-size:12px">+${(mlv(id)*.5).toFixed(1)}% stats · ${S.mast[id]||0} wins with this monster</div></div>${S.awk[id]?'<b style="color:var(--gold)">✦ Awakened</b>':S.t3[id]?'<button class="btn sm gold" data-a="endtab" data-v="awk">Awaken…</button>':''}</div>`:''}
+  ${o?`<div class="panel" style="display:flex;justify-content:space-between;gap:8px"><div><b>Mastery ${mlv(id)}</b><div class="mut" style="font-size:12px">+${(mlv(id)*.1).toFixed(1)}% stats · ${S.mast[id]||0} wins with this monster</div></div>${S.awk[id]?'<b style="color:var(--gold)">✦ Awakened</b>':S.t3[id]?'<button class="btn sm gold" data-a="endtab" data-v="awk">Awaken…</button>':''}</div>`:''}
   ${BIO[id]?`<div class="panel"><b>Story</b><p style="margin:4px 0 0;font-size:14px;line-height:1.45">${BIO[id]}</p></div>`:''}
   <div class="panel"><b>${ROLE[h.role].n} role</b><p class="mut" style="margin:4px 0 0;font-size:13px">${ROLEP[h.role]}</p></div>
   <div class="panel"><b>Moves</b>${[h.m[0],h.m[1],S2N[h.role],h.m[2]].map((m,i)=>`<div class="mv"><span class="k ${['','s','s','u'][i]}">${['Attack','Skill 1','Skill 2','Ultimate'][i]}</span><b>${m}</b><p>${moveDesc(h,i)}</p></div>`).join('')}</div>
@@ -1998,7 +2035,7 @@ function endM(tab){
  if(T==='rec'){const nmT=Object.values(S.end.nm).reduce((a,b)=>a+b,0),fast=Object.entries(S.rec.fast||{}).sort((a,b)=>a[1]-b[1]).slice(0,5),mt=Object.keys(S.mast).sort((a,b)=>S.mast[b]-S.mast[a]).slice(0,5);
   body=`<div class="panel"><div class="h" style="font-size:22px">Records</div>${[['Highest tower floor',S.end.tower],['Nightmare stars',nmT],['Gauntlet best',`${S.end.gk.bestEver||0}/10`],['Boss Rush best',S.end.rush?fmtT(S.end.rush):'—'],['Draft best',`${S.end.draftBest||0}/5`],['Awakened monsters',Object.keys(S.awk).length],['Secret bosses beaten',Object.keys(S.end.secret).length+'/2']].map(([a,b])=>`<div style="display:flex;justify-content:space-between;padding:3px 0"><span>${a}</span><b>${b}</b></div>`).join('')}</div>
   ${fast.length?`<div class="panel"><b>Fastest clears</b>${fast.map(([k,t])=>{const h=k[0]==='h',[c,i]=k.replace('h','').split('-').map(Number);return CH[c]?`<div style="display:flex;justify-content:space-between;font-size:13px;padding:2px 0"><span>${h?'Hard ':''}${cc(c)}-${i+1} ${CH[c].st[i][0]}</span><b>${t.toFixed(1)} s</b></div>`:''}).join('')}</div>`:''}
-  ${mt.length?`<div class="panel"><b>Mastery leaders</b>${mt.map(id=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:2px 0"><span>${D(id).name}</span><b>Mastery ${mlv(id)} (+${(mlv(id)*.5).toFixed(1)}%)</b></div>`).join('')}</div>`:''}
+  ${mt.length?`<div class="panel"><b>Mastery leaders</b>${mt.map(id=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:2px 0"><span>${D(id).name}</span><b>Mastery ${mlv(id)} (+${(mlv(id)*.1).toFixed(1)}%)</b></div>`).join('')}</div>`:''}
   <div class="panel"><b>Titles</b><p class="mut" style="margin:2px 0 8px;font-size:12px">Tap an earned title to show it on your Base screen.</p><div style="display:flex;flex-wrap:wrap;gap:6px">${TITLES.map(t=>{const ok=t[2]();return`<button class="btn sm ${S.title===t[0]&&ok?'gold':'alt'}" data-a="endtitle" data-v="${t[0]}" ${ok?'':'disabled'} style="${ok?'':'opacity:.4'}">${ok?'':'🔒 '}${t[1]}</button>`}).join('')}</div></div>`}
  openM(`<div class="h" style="font-size:26px">ENDGAME</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 10px">${tabs.map(([k,n])=>`<button class="btn sm ${k===T?'':'alt'}" style="padding:6px 10px" data-a="endtab" data-v="${k}">${n}</button>`).join('')}</div>${body}`,'end');
 }
@@ -2480,7 +2517,7 @@ const A={
  hero:v=>heroM(v),
  slot:v=>{const k=+v;if(k===0||k===1||k===2)slotM(k)},
  pick:v=>{const[s,id]=String(v).split(':');if(!['0','1','2'].includes(s))return toast('Pick a team slot first');if(!HD[id])return toast('Unknown monster: '+id);if(!S.heroes[id])return toast('Recruit '+HD[id].name+' first — it needs '+RECRUIT[HD[id].r]+' shards');if(!Array.isArray(S.party)||S.party.length!==3)S.party=[...(S.party||[])].concat(Object.keys(S.heroes)).filter((x,i,a)=>S.heroes[x]&&a.indexOf(x)===i).slice(0,3);const k=S.party.indexOf(id),old=S.party[+s];if(k>=0)S.party[k]=old;S.party[+s]=id;save();closeM();render();toast(`${HD[id].name} is now ${+s===0?'your leader':'in slot '+(+s+1)}`)},
- chap:v=>{if(+v===-3||+v===-4){S.ch=+v;save();return render()}if(+v===-2){if(!wbUnlocked())return toast('Clear Chapter 1 to unlock the World Boss');S.ch=-2;save();return render()}if(+v===-1){if(!raidList().length)return toast('Defeat a boss in Campaign to unlock Boss Raids');S.ch=-1;save();return render()}if(!unlocked(+v,0))return toast(CH[+v].req?`Clear stage ${cc(+CH[+v].req.split('-')[0])}-8 to unlock this`:'Clear the final stage of the previous chapter first');S.ch=+v;save();render()},
+ chap:v=>{const MT={'-1':'raid','-2':'wb','-3':'ev','-4':'surv'};if(+v<0){A.mtab(MT[v]);return}closeM();if(!unlocked(+v,0))return toast(CH[+v].req?`Clear stage ${cc(+CH[+v].req.split('-')[0])}-8 to unlock this`:'Clear the final stage of the previous chapter first');S.ch=+v;save();render()},
  rf:v=>{S.rf=v;save();render()},
  fight:v=>{const[c,i,h]=v.split('-');startStage(+c,+i,h==='h')},
  sweep:v=>{const[c0,i0,h]=v.split('-'),c=+c0,i=+i0,hard=h==='h',st=CH[c].st[i],cost=stCost(st)*(hard?2:1);tickStam();
@@ -2506,6 +2543,8 @@ const A={
  spd:()=>{S.spd=S.spd===1?1.5:S.spd===1.5?2:1;save();$('#bspd').textContent=S.spd+'×'},
  quit:()=>{if(G&&G.mode==='surv'&&!G.done)return finish(false);leaveBattle()},
  leave:()=>leaveBattle(),
+  chapm:()=>chapM(),
+  mtab:v=>{if(v==='wb'&&!wbUnlocked())return toast('Clear Chapter 1 to unlock the World Boss');if(v==='raid'&&!raidList().length)return toast('Defeat a boss in Campaign to unlock Boss Raids');SCR.modes=0;S.tab='modes';S.mtab=v;save();window.scrollTo(0,0);render()},
   endm:()=>endM(),endtab:v=>endM(v),endback:()=>{if(G)leaveBattle();endM()},
   endmod:v=>{S.mods[v]=!S.mods[v];save();endM()},endnmc:v=>{NMC=+v;endM()},
   endgo:v=>{closeM();if(G)leaveBattle();const[a,b]=v.split(':');if(a==='tower')startTower(+b);else if(a==='nm'){const[c,i]=b.split('-').map(Number);startNightmare(c,i)}else if(a==='gk')startGauntlet();else if(a==='rush')startRush();else if(a==='draft')startDraftFloor();else if(a==='secret')startSecret(b)},
