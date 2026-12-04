@@ -727,7 +727,7 @@ const need=lv=>50+lv*35;
 
 /* ---------- save ---------- */
 const KEY='kaiju_kings_v1';
-const fresh=()=>({crystals:1500,gold:3000,cells:10,stam:MAXST,stamT:Date.now(),heroes:{g_heisei:{lv:1,xp:0,st:5},mothra:{lv:1,xp:0,st:4},anguirus:{lv:1,xp:0,st:3}},shards:{},party:['g_heisei','mothra','anguirus'],prog:{},daily:'',free:'',pity:0,tab:'home',ch:0,rf:'all',auto:false,spd:1,cores:10,gear:{},dm:{day:'',p:{},c:{}},stat:{},kills:{},achC:{},raid:{},hard:false,sfx:true,mus:true,uranium:0,wb:{day:'',tries:0,best:0},t2:{},t3:{},trial:{},frag:0,surv:{best:0},ev:{wk:-1,done:{}},cut:true,shake:true,end:{tower:0,nm:{},gk:{wk:-1,best:0,paid:0,bestEver:0},rush:0,draft:null,draftBest:0,secret:{}},awk:{},stones:0,mast:{},mods:{},title:'',rec:{fast:{}}});
+const fresh=()=>({crystals:1500,gold:3000,cells:10,stam:MAXST,stamT:Date.now(),heroes:{g_heisei:{lv:1,xp:0,st:5},mothra:{lv:1,xp:0,st:4},anguirus:{lv:1,xp:0,st:3}},shards:{},party:['g_heisei','mothra','anguirus'],prog:{},daily:'',free:'',pity:0,tab:'home',ch:0,rf:'all',auto:false,spd:1,cores:10,gear:{},dm:{day:'',p:{},c:{}},stat:{},kills:{},achC:{},raid:{},hard:false,sfx:true,mus:true,uranium:0,wb:{day:'',tries:0,best:0},t2:{},t3:{},trial:{},frag:0,surv:{best:0},ev:{wk:-1,done:{}},cut:true,shake:true,end:{tower:0,nm:{},gk:{wk:-1,best:0,paid:0,bestEver:0},rush:0,draft:null,draftBest:0,secret:{}},awk:{},stones:0,mast:{},mods:{},title:'',rec:{fast:{}},bag:[],gid:0,dust:0,ore:0});
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 {const f=fresh();S.end=Object.assign(f.end,S.end||{});S.rec=Object.assign(f.rec,S.rec||{});S.end.gk=Object.assign(f.end.gk,S.end.gk||{})}
 const save=()=>{if(typeof SWAPPING!=='undefined'&&SWAPPING)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -1232,7 +1232,7 @@ function stats(id,lv,st,mode){
  if(mode==='boss'&&BOSSTUNE[id]){hp*=BOSSTUNE[id];atk*=BOSSTUNE[id]}
  return{hp:Math.round(hp),atk:Math.round(atk),df:Math.round(df),spd}
 }
-const heroStats=id=>{const o=S.heroes[id],s=stats(id,o.lv,o.st,'hero'),g=gearOf(id);s.hp=Math.round(s.hp*(1+.04*g.h));s.atk=Math.round(s.atk*(1+.04*g.a));s.df=Math.round(s.df*(1+.04*g.d));if(S.t2[id]){const m=S.t3[id]?1.5:1.25;s.hp=Math.round(s.hp*m);s.atk=Math.round(s.atk*m);s.df=Math.round(s.df*m)}{const m=(S.awk&&S.awk[id]?1.15:1)*(1+.001*mlv(id));if(m!==1){s.hp=Math.round(s.hp*m);s.atk=Math.round(s.atk*m);s.df=Math.round(s.df*m)}}return s};
+const heroStats=id=>{const o=S.heroes[id],s=stats(id,o.lv,o.st,'hero'),g=gearOf(id);s.hp=Math.round(s.hp*(1+.04*g.h));s.atk=Math.round(s.atk*(1+.04*g.a));s.df=Math.round(s.df*(1+.04*g.d));if(S.t2[id]){const m=S.t3[id]?1.5:1.25;s.hp=Math.round(s.hp*m);s.atk=Math.round(s.atk*m);s.df=Math.round(s.df*m)}{const gb=gBonus(id);s.hp=Math.round(s.hp*(1+gb.hp/100));s.atk=Math.round(s.atk*(1+gb.atk/100));s.df=Math.round(s.df*(1+gb.df/100))}{const m=(S.awk&&S.awk[id]?1.15:1)*(1+.001*mlv(id));if(m!==1){s.hp=Math.round(s.hp*m);s.atk=Math.round(s.atk*m);s.df=Math.round(s.df*m)}}return s};
 const power=s=>Math.round(s.hp/8+s.atk*3+s.df*2);
 const teamPower=()=>S.party.reduce((a,id)=>a+power(heroStats(id)),0);
 
@@ -1696,6 +1696,7 @@ function ros(){
  const own=ids.filter(id=>S.heroes[id]).sort((a,b)=>power(heroStats(b))-power(heroStats(a)));
  const lock=ids.filter(id=>!S.heroes[id]).sort((a,b)=>(S.shards[b]||0)/RECRUIT[HD[b].r]-(S.shards[a]||0)/RECRUIT[HD[a].r]);
  $('#view').innerHTML=`<div class="wrap">
+ <button class="btn alt wide" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center" data-a="gbag"><span>🎒 Gear Bag</span><small style="margin:0">${S.bag.length}/${BAGCAP} pieces · ✧ ${S.dust} Alloy</small></button>
  <div class="chips">${['all','up','atomic','bio','mech','cosmic'].map(e=>`<button class="chip ${f===e?'on':''}" data-a="rf" data-v="${e}" style="${EL[e]?`color:${f===e?'#fff':EL[e].c}`:e==='up'&&f!=='up'?'color:var(--gold)':''}">${e==='all'?'All':e==='up'?`Upgrades · ${ups.length}`:EL[e].n}</button>`).join('')}</div>
  ${f==='up'&&!ups.length?'<p class="mut">No promotions or recruits ready yet. Farm shards in Campaign — each stage shows which monster it drops.</p>':''}
  <h3 class="h" style="margin:6px 0 10px">Your monsters · ${Object.keys(S.heroes).length}/${HL.length}</h3>
@@ -1777,6 +1778,7 @@ function heroM0(id){
   ${up}
   ${SIG[id]?`<div class="panel" style="border-color:#8a6a10"><b style="color:#ffd76a">Signature · ${SIG[id][1]}</b><p style="margin:4px 0 0;font-size:14px">${SIGD[SIG[id][0]]}</p></div>`:''}
   ${o?`<div class="panel" style="display:flex;justify-content:space-between;gap:8px"><div><b>Mastery ${mlv(id)}</b><div class="mut" style="font-size:12px">+${(mlv(id)*.1).toFixed(1)}% stats · ${S.mast[id]||0} wins with this monster</div></div>${S.awk[id]?'<b style="color:var(--gold)">✦ Awakened</b>':S.t3[id]?'<button class="btn sm gold" data-a="endtab" data-v="awk">Awaken…</button>':''}</div>`:''}
+  ${o?`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Equipment</b><button class="btn alt sm" style="padding:4px 10px" data-a="gbag">Gear bag</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">${Object.keys(GSLOT).map(sl=>{const g=gOf(id).find(x=>x.s===sl);return`<button data-a="gslot" data-v="${id}:${sl}" style="text-align:left;padding:8px;border-radius:12px;background:#1a2226;color:inherit;font:inherit;border:2px solid ${g?GR[g.r][1]:'#2c383e'};cursor:pointer"><div class="mut" style="font-size:11px">${GSLOT[sl].ic} ${GSLOT[sl].n}</div>${g?`<b style="font-size:13px;color:${GR[g.r][1]}">${GR[g.r][0]} · Lv ${g.p}</b><div style="font-size:11px">${gFmt(g.m,gMain(g))}</div>`:'<div class="mut" style="font-size:12px">Empty — tap</div>'}</button>`}).join('')}</div></div>`:''}
   ${BIO[id]?`<div class="panel"><b>Story</b><p style="margin:4px 0 0;font-size:14px;line-height:1.45">${BIO[id]}</p></div>`:''}
   <div class="panel"><b>${ROLE[h.role].n} role</b><p class="mut" style="margin:4px 0 0;font-size:13px">${ROLEP[h.role]}</p></div>
   <div class="panel"><b>Moves</b>${[h.m[0],h.m[1],S2N[h.role],h.m[2]].map((m,i)=>`<div class="mv"><span class="k ${['','s','s','u'][i]}">${['Attack','Skill 1','Skill 2','Ultimate'][i]}</span><b>${m}</b><p>${moveDesc(h,i)}</p></div>`).join('')}</div>
@@ -1867,7 +1869,7 @@ function mkUnit(id,lv,st,mode,side){
 function mkHero(id){
  const o=S.heroes[id],u=mkUnit(id,o.lv,o.st,'hero','ally'),s=heroStats(id),b=tuBonus(),lead=HD[id].el===HD[S.party[0]].el?1.1:1;
  u.maxhp=u.hp=Math.round(s.hp*lead*(1+b.hp));u.atk=Math.round(s.atk*lead*(1+b.atk));u.df=Math.round(s.df*(1+b.df));
- u.ms=(165+(u.spd-90)*2)*(1+b.spd)*(u.sig==='speed'?1.3:1);u.enMul=(1+b.en)*(S.t3[id]?1.2:1)*(u.sig==='energy'?1.25:1);if(u.sig==='energy')u.en=50;u.t2=!!S.t2[id];u.t3=!!S.t3[id];u.awk=!!(S.awk&&S.awk[id]);if(u.awk)u.enMul*=1.2;return u;
+ u.ms=(165+(u.spd-90)*2)*(1+b.spd)*(u.sig==='speed'?1.3:1);u.enMul=(1+b.en)*(S.t3[id]?1.2:1)*(u.sig==='energy'?1.25:1);if(u.sig==='energy')u.en=50;u.t2=!!S.t2[id];u.t3=!!S.t3[id];u.awk=!!(S.awk&&S.awk[id]);if(u.awk)u.enMul*=1.2;{const gb=gBonus(id);u.gcr=gb.cr/100;u.gcd=gb.cd/100;u.gls=gb.ls/100;u.enMul*=1+gb.en/100;u.ms*=1+gb.sp/100}return u;
 }
 const FLY=new Set(['dogora','ion_dragon','psychovulture','ghidorah_gmk','keizer','desghidorah','super_x2','gotengo','garuda','stellaray','emberwing','tempestra','omnivora','mothra_mv','rodan_mv','ghidorah_mv','warbat','ptero','sporebat','thunderwing','rodan','fire_rodan','mothra','mothra_leo','battra','ghidorah','ghidorah_v','mkg','megaguirus','meganula','vulture','nanometal']);
 function crack(x,y,r){const L=[];for(let k=0;k<7;k++){let a=Math.random()*6.28,px=0,py=0;const pts=[[0,0]];for(let j=0;j<4;j++){a+=(Math.random()-.5)*.9;const d=r/4*(.6+Math.random()*.6);px+=Math.cos(a)*d;py+=Math.sin(a)*d;pts.push([px,py])}L.push(pts)}G.fx.push({k:'crack',x,y,L,t:1.6,T:1.6})}
@@ -1960,10 +1962,11 @@ function endBattle(cfg){
  }else startBattle(base);
 }
 /* ---- tower ---- */
+const TWK=1.9;
 function towerFloor(n){
  const r=seeded(n*7919+13),M=Object.keys(MD),B=ENDBOSS(),pk=a=>a[Math.floor(r()*a.length)];
  const w1=[pk(M),pk(M),pk(M)],w2=n%5===0?['!'+pk(B),pk(M),pk(M)]:[pk(M),pk(M),pk(M),pk(M)];
- return{st:[`Endless Tower · Floor ${n}`,[w1,w2]],lvl:34+Math.floor(n*1.6),fk:1+n*.03,bossK:n%10===0?1.5:1};
+ return{st:[`Endless Tower · Floor ${n}`,[w1,w2]],lvl:Math.round(34+1.6*Math.min(n,40)+.15*Math.max(0,n-40)),fk:(1+.03*Math.min(n,40))*Math.pow(1.004,Math.max(0,n-40))*(1+TWK*Math.min(1,n/40)),bossK:n%10===0?1.5:1};
 }
 function startTower(n){const f=towerFloor(n);endBattle({kind:'tower',floor:n,st:f.st,lvl:f.lvl,fk:f.fk,bossK:f.bossK,label:f.st[0]})}
 /* ---- nightmare ---- */
@@ -1972,17 +1975,17 @@ const twistOf=(c,i)=>Object.keys(TWISTS)[(c*7+i*3)%5];
 const nmOpen=(c,i)=>!!S.prog['h'+c+'-'+i];
 function startNightmare(c,i){
  const st=CH[c].st[i],tw=twistOf(c,i),waves=st[1].map(w=>tw==='swarm'?w.concat(w.filter(t=>t[0]!=='!').slice(0,1).length?w.filter(t=>t[0]!=='!').slice(0,1):[Object.keys(MD)[0]]):w.slice());
- endBattle({kind:'nm',c,i,tw,enrAt:tw==='rage'?50:100,st:[st[0],waves,null,st[3]],lvl:stLvl(c,i)+HARDLV+55,fk:3.2,ak:2,label:`Nightmare · ${cc(c)}-${i+1} ${st[0]}`});
+ endBattle({kind:'nm',c,i,tw,enrAt:tw==='rage'?50:100,st:[st[0],waves,null,st[3]],lvl:stLvl(c,i)+HARDLV+55,fk:3.7,ak:2.3,label:`Nightmare · ${cc(c)}-${i+1} ${st[0]}`});
 }
 /* ---- gauntlet ---- */
 function startGauntlet(){
  const r=seeded(WEEK()*104729),M=Object.keys(MD),B=ENDBOSS(),pk=a=>a[Math.floor(r()*a.length)],w=[];
  for(let k=0;k<10;k++)w.push(['!'+pk(B),pk(M),pk(M)]);
- endBattle({kind:'gk',st:['Weekly Gauntlet',w],lvl:125,fk:2.4,ak:1.6,noEnr:true,label:'Weekly Gauntlet'});
+ endBattle({kind:'gk',st:['Weekly Gauntlet',w],lvl:125,fk:3.4,ak:2.2,noEnr:true,label:'Weekly Gauntlet'});
 }
 /* ---- boss rush ---- */
 function rushList(){const out=[];CHORDER.forEach(c=>{const C=CH[c];if(!C)return;const st=C.st[C.st.length-1],b=bossesOf(st);const id=b[b.length-1];if(id&&!out.includes(id))out.push(id)});return out}
-function startRush(){endBattle({kind:'rush',st:['Boss Rush',rushList().map(id=>['!'+id])],lvl:120,fk:2,ak:1.6,bossK:.6,noEnr:true,label:'Boss Rush'})}
+function startRush(){endBattle({kind:'rush',st:['Boss Rush',rushList().map(id=>['!'+id])],lvl:120,fk:2.5,ak:2,bossK:.6,noEnr:true,label:'Boss Rush'})}
 /* ---- draft ---- */
 function draftNew(){const all=HL.map(a=>a[0]).filter(id=>!['monster_zero','dagon'].includes(id)),o=[];while(o.length<6){const id=pick(all);if(!o.includes(id))o.push(id)}S.end.draft={offer:o,pick:[],floor:0};save()}
 function startDraftFloor(){
@@ -1991,7 +1994,7 @@ function startDraftFloor(){
 }
 /* ---- secret bosses ---- */
 const SECRET={monster_zero:{need:()=>S.end.tower>=30,hint:'Reach floor 30 of the Endless Tower'},dagon:{need:()=>Object.values(S.end.nm).reduce((a,b)=>a+b,0)>=40||S.end.rush>0,hint:'Earn 40 Nightmare stars or beat the Boss Rush'}};
-function startSecret(id){endBattle({kind:'secret',sid:id,st:[`Secret Boss · ${D(id).name}`,[['!'+id]]],lvl:145,fk:2.2,ak:id==='dagon'?1.6:1.5,bossK:id==='dagon'?6.2:5,label:`Secret Boss · ${D(id).name}`})}
+function startSecret(id){endBattle({kind:'secret',sid:id,st:[`Secret Boss · ${D(id).name}`,[['!'+id]]],lvl:145,fk:2.7,ak:id==='dagon'?2:1.9,bossK:id==='dagon'?6.2:5,label:`Secret Boss · ${D(id).name}`})}
 /* ---- titles ---- */
 const TITLES=[
  ['rookie','Rookie Ranger',()=>true],
@@ -2012,8 +2015,18 @@ function endFinish(win){
  if(k==='rush'){if(win){const t=Math.round(G.t),first=!S.end.rush;if(first){R_.stones=Math.ceil(8*mm);R_.cry=Math.round(200*mm)}else if(t<S.end.rush){R_.stones=Math.ceil(2*mm)}S.end.rush=first?t:Math.min(S.end.rush,t);sub=`Every boss beaten in ${fmtT(t)} · best ${fmtT(S.end.rush)}`}else sub=`Fell at boss ${G.wave+1}/${G.st[1].length}`;next=`<button class="btn" data-a="endgo" data-v="rush">Try again</button>`}
  if(k==='draft'){const D_=S.end.draft;if(win&&D_){D_.floor=G.floor;R_.cry=20;if(G.floor>=5){S.end.draftBest=5;R_.stones=4;S.end.draft=null;head='DRAFT COMPLETE!';sub='All 5 fights won with a random team!'}else{sub=`Fight ${G.floor}/5 won`;next=`<button class="btn" data-a="endgo" data-v="draft">Fight ${G.floor+1}/5</button>`}}else{S.end.draftBest=Math.max(S.end.draftBest||0,(D_?D_.floor:0));S.end.draft=null;sub='Draft run over. Start a new one any time.'}}
  if(k==='secret'){const id=G.sid;if(win){const first=!S.end.secret[id];S.end.secret[id]=(S.end.secret[id]||0)+1;R_.sh=[id,first?20:10];if(first){R_.stones=10;R_.cry=300}sub=`${D(id).name} has been defeated!`}else sub=`${D(id).name} is too powerful… for now.`;next=`<button class="btn" data-a="endgo" data-v="secret:${id}">Fight again</button>`}
+ let GD=[];{const ml=G.mods?.3*Object.keys(G.mods).filter(x=>G.mods[x]).length:0;
+  if(k==='tower'&&win){const n=G.floor,first=n>=S.end.tower;GD=gGive((first||Math.random()<.4?1:0)+(n%10===0?1:0),n,n/60+ml)}
+  if(k==='nm'&&win){const s3=S.end.nm[G.c+'-'+G.i]||0;GD=gGive(1+(G.kos.size===0&&G.t<90?1:0),G.lvl-10,.4+s3*.25+ml)}
+  if(k==='gk'){const cl=win?10:Math.max(0,G.wave);GD=gGive(Math.floor(cl/2),60+cl*4,cl/8+ml)}
+  if(k==='rush')GD=gGive(win?2:Math.floor(G.wave/6),95,1.5+ml);
+  if(k==='secret'&&win)GD=gGive(2,110,2.5,3);
+  if(k==='draft'&&win)GD=gGive(1,50+G.floor*8,G.floor/5);
+  const AL={tower:win?8+Math.round(G.floor/4):0,nm:win?30:5,gk:15*(win?10:Math.max(0,G.wave)),rush:win?120:10*G.wave,secret:win?150:20,draft:win?20:0}[k]||0;
+  const OR={tower:win&&G.floor%10===0?Math.ceil(G.floor/20):0,nm:win&&G.kos.size===0&&G.t<90?1:0,gk:win?4:Math.floor(Math.max(0,G.wave)/4),rush:win?5:0,secret:win?6:0}[k]||0;
+  R_.al=Math.round(AL*(1+ml));R_.ore=OR;S.dust+=R_.al;S.ore+=R_.ore}
  S.gold+=R_.gold;S.crystals+=R_.cry;S.stones+=R_.stones;if(R_.sh)S.shards[R_.sh[0]]=(S.shards[R_.sh[0]]||0)+R_.sh[1];save();
- const rows=[R_.gold&&`<div class="rw">${ic('gold')} ${R_.gold.toLocaleString()} gold</div>`,R_.cry&&`<div class="rw">${ic('gem')} ${R_.cry} crystals</div>`,R_.stones&&`<div class="rw"><span style="width:20px;text-align:center;color:#ffd76a;font-weight:900">✦</span> ${R_.stones} Awakening Stone${R_.stones>1?'s':''} (you have ${S.stones})</div>`,R_.sh&&`<div class="rw"><span class="mini">${art(R_.sh[0])}</span> ${R_.sh[1]} ${D(R_.sh[0]).name} shards</div>`].filter(Boolean).join('');
+ const rows=[R_.gold&&`<div class="rw">${ic('gold')} ${R_.gold.toLocaleString()} gold</div>`,R_.cry&&`<div class="rw">${ic('gem')} ${R_.cry} crystals</div>`,R_.stones&&`<div class="rw"><span style="width:20px;text-align:center;color:#ffd76a;font-weight:900">✦</span> ${R_.stones} Awakening Stone${R_.stones>1?'s':''} (you have ${S.stones})</div>`,R_.sh&&`<div class="rw"><span class="mini">${art(R_.sh[0])}</span> ${R_.sh[1]} ${D(R_.sh[0]).name} shards</div>`,R_.al&&`<div class="rw"><span style="width:20px;text-align:center;color:#9fe3ff;font-weight:900">✧</span> ${R_.al} Kaiju Alloy</div>`,R_.ore&&`<div class="rw"><span style="width:20px;text-align:center;color:#3ff2e0;font-weight:900">◆</span> ${R_.ore} Titan Ore</div>`,GD.length&&gRows(GD)].filter(Boolean).join('');
  openM(`<div class="h" style="font-size:30px;text-align:center">${head}</div><p class="mut" style="text-align:center;margin:6px 0 10px">${sub}</p>${rows}${mm>1&&rows?`<p class="mut" style="font-size:12px;text-align:center">Challenge bonus ×${mm}</p>`:''}<div class="row2" style="margin-top:14px"><button class="btn alt" data-a="endback">Endgame</button>${next||'<button class="btn" data-a="leave">Back</button>'}</div>`);
 }
 /* ---- hub ---- */
@@ -2039,6 +2052,55 @@ function endM(tab){
   <div class="panel"><b>Titles</b><p class="mut" style="margin:2px 0 8px;font-size:12px">Tap an earned title to show it on your Base screen.</p><div style="display:flex;flex-wrap:wrap;gap:6px">${TITLES.map(t=>{const ok=t[2]();return`<button class="btn sm ${S.title===t[0]&&ok?'gold':'alt'}" data-a="endtitle" data-v="${t[0]}" ${ok?'':'disabled'} style="${ok?'':'opacity:.4'}">${ok?'':'🔒 '}${t[1]}</button>`}).join('')}</div></div>`}
  openM(`<div class="h" style="font-size:26px">ENDGAME</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 10px">${tabs.map(([k,n])=>`<button class="btn sm ${k===T?'':'alt'}" style="padding:6px 10px" data-a="endtab" data-v="${k}">${n}</button>`).join('')}</div>${body}`,'end');
 }
+
+/* ================= EQUIPMENT (grindable gear) ================= */
+const GSLOT={fang:{n:'Fang',ic:'🦷',main:['atk']},hide:{n:'Hide',ic:'🐾',main:['hp']},plate:{n:'Plate',ic:'🛡',main:['df']},core:{n:'Core',ic:'💠',main:['cr','cd','en','ls','sp']}};
+const GSTAT={atk:['ATK',1],hp:['HP',1],df:['DEF',1],cr:['Crit chance',.35],cd:['Crit damage',.9],en:['Ultimate charge',.7],ls:['Lifesteal',.15],sp:['Speed',.35]};
+const GR={1:['Common','#a8b4b8'],2:['Uncommon','#5fd36a'],3:['Rare','#47a7ff'],4:['Epic','#c07bff'],5:['Legendary','#ffb02e'],6:['Mythic','#ff4a6a'],7:['Titan','#3ff2e0']};
+const GRM={1:1,2:1.25,3:1.55,4:1.95,5:2.5,6:3.2,7:4.2},GMAXP=r=>r*3,BAGCAP=200,GSUBN={1:0,2:1,3:1,4:2,5:3,6:4,7:4};
+const gMain=g=>GSTAT[g.m][1]*GRM[g.r]*(2+g.il*.08)*(1+.06*g.p);
+const gSub=(g,s)=>s[1]*(1+.1*Math.floor(g.p/5));
+const gFmt=(k,v)=>`+${v.toFixed(k==='ls'||k==='cr'||k==='sp'?1:0)}% ${GSTAT[k][0]}`;
+function gRollSubs(g){const keys=Object.keys(GSTAT).filter(k=>k!==g.m),out=[];while(out.length<GSUBN[g.r]){const k=pick(keys);if(out.some(x=>x[0]===k))continue;out.push([k,+(GSTAT[k][1]*GRM[g.r]*(1+g.il*.04)*.35*(.7+Math.random()*.3)).toFixed(2)])}g.sub=out}
+function gRarity(il,luck){const w=[50,26,14,6.5,2.6,il>=80?.7:0,il>=120?.12:0].map((x,i)=>x*Math.pow(1+luck*.5,i));let t=w.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<7;i++){t-=w[i];if(t<=0)return i+1}return 1}
+function gNew(il,luck=0,minR=1){const sl=pick(Object.keys(GSLOT)),r=Math.max(minR,gRarity(il,luck)),g={u:++S.gid,s:sl,r,il:Math.max(1,Math.round(il)),m:pick(GSLOT[sl].main),p:0,on:null,lk:false};gRollSubs(g);return g}
+function gGive(n,il,luck=0,minR=1){const got=[];for(let k=0;k<n;k++){const g=gNew(il,luck,minR);S.bag.push(g);got.push(g)}gTrim();return got}
+function gTrim(){if(S.bag.length<=BAGCAP)return;const junk=S.bag.filter(g=>!g.on&&!g.lk).sort((a,b)=>a.r-b.r||a.il-b.il);let n=0;while(S.bag.length>BAGCAP&&junk.length){const g=junk.shift();S.dust+=gSalv(g);S.bag.splice(S.bag.indexOf(g),1);n++}if(n)setTimeout(()=>toast(`Bag full: auto-salvaged ${n} weakest piece${n>1?'s':''}`),400)}
+const gSalv=g=>Math.round(g.r*g.r*3*(1+g.il/50)+gUpCostSum(g)*.5);
+const gUpCost=g=>({dust:Math.round((g.p+1)*g.r*5*(1+g.il/50)),gold:(g.p+1)*g.il*200,ore:(g.p+1)%5===0?Math.ceil(g.r*(g.p+1)/5):0});
+const gUpCostSum=g=>{let t=0;for(let p=0;p<g.p;p++)t+=Math.round((p+1)*g.r*5*(1+g.il/50));return t};
+const gRefCost=g=>Math.round(20*g.r*(1+g.il/50));
+const gScore=g=>Math.round(gMain(g)*10+g.sub.reduce((a,s)=>a+gSub(g,s)/GSTAT[s[0]][1]*6,0));
+const gOf=id=>S.bag.filter(g=>g.on===id);
+function gBonus(id){const b={atk:0,hp:0,df:0,cr:0,cd:0,en:0,ls:0,sp:0};for(const g of gOf(id)){b[g.m]+=gMain(g);for(const s of g.sub)b[s[0]]+=gSub(g,s)}b.cr=Math.min(b.cr,50);b.ls=Math.min(b.ls,20);b.sp=Math.min(b.sp,40);return b}
+const gName=g=>`${GR[g.r][0]} ${GSLOT[g.s].n}`;
+const gTag=g=>`<span style="color:${GR[g.r][1]};font-weight:800">${GSLOT[g.s].ic} ${gName(g)}</span> <span class="mut" style="font-size:11px">iLv ${g.il}${` · Lv ${g.p}/${GMAXP(g.r)}`}</span>`;
+function gCard(g){return`<div class="panel" style="border:2px solid ${GR[g.r][1]};margin:0 0 10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="color:${GR[g.r][1]};font-size:17px">${GSLOT[g.s].ic} ${gName(g)}</b><span class="mut" style="font-size:12px">iLv ${g.il}${g.lk?' · 🔒':''}</span></div><div style="margin:6px 0 4px;font-size:16px;font-weight:800">${gFmt(g.m,gMain(g))}</div>${g.sub.map(s=>`<div class="mut" style="font-size:13px">• ${gFmt(s[0],gSub(g,s))}</div>`).join('')}${g.on?`<div style="margin-top:6px;font-size:12px">Equipped on <b>${D(g.on).name}</b></div>`:''}<div class="mut" style="font-size:11px;margin-top:4px">Gear level ${g.p}/${GMAXP(g.r)} · gear score ${gScore(g)}</div></div>`}
+let GVIEW={hero:null,slot:null,filter:'all'};
+function slotM(id,sl){GVIEW.hero=id;GVIEW.slot=sl;const cur=gOf(id).find(g=>g.s===sl),list=S.bag.filter(g=>g.s===sl&&g!==cur).sort((a,b)=>gScore(b)-gScore(a));
+ openM(`<div class="h" style="font-size:22px">${D(id).name} · ${GSLOT[sl].n}</div><p class="mut" style="margin:2px 0 10px">${sl==='core'?'Cores give a special stat: crit, crit damage, ultimate charge, lifesteal or speed.':`${GSLOT[sl].n}s boost ${GSTAT[GSLOT[sl].main[0]][0]}.`}</p>
+ ${cur?gCard(cur)+`<div class="row2"><button class="btn alt sm" data-a="gun" data-v="${cur.u}">Unequip</button><button class="btn sm" data-a="gitem" data-v="${cur.u}">Upgrade / reforge</button></div>`:'<p class="mut">Nothing equipped.</p>'}
+ <h3 class="h" style="margin:14px 0 6px">Your ${GSLOT[sl].n}s (${list.length})</h3>${list.length?list.slice(0,40).map(g=>`<button class="mcard" data-a="gitem" data-v="${g.u}" style="padding-left:0"><span class="mbar" style="background:${GR[g.r][1]}"></span><span style="flex:1;min-width:0"><b style="font-size:14px">${gTag(g)}</b><small>${gFmt(g.m,gMain(g))}${g.sub.length?' · '+g.sub.map(s=>GSTAT[s[0]][0]).join(', '):''}${g.on?` · on ${D(g.on).name}`:''}</small></span><span class="mst">${gScore(g)}</span></button>`).join(''):'<p class="mut">None yet. Gear drops from Hard mode, Boss Raids and every Endgame mode.</p>'}`,'slot');
+}
+function gItemM(u){const g=S.bag.find(x=>x.u===+u);if(!g)return closeM();const c=gUpCost(g),mx=GMAXP(g.r),h=GVIEW.hero;
+ openM(`<div class="h" style="font-size:22px">Gear</div>${gCard(g)}
+ <div class="row2">${h&&g.on!==h?`<button class="btn sm" data-a="geq" data-v="${g.u}">Equip on ${D(h).name}</button>`:g.on?`<button class="btn alt sm" data-a="gun" data-v="${g.u}">Unequip</button>`:'<span></span>'}<button class="btn alt sm" data-a="glock" data-v="${g.u}">${g.lk?'Unlock':'Lock'}</button></div>
+ <div class="panel" style="margin-top:10px"><b>Gear level ${g.p}/${mx}</b> <span class="mut" style="font-size:12px">· +6% main stat per level · every 5th level needs Titan Ore and boosts sub-stats +10%</span>
+  ${g.p<mx?`<button class="btn gold wide" style="margin-top:8px" data-a="gup" data-v="${g.u}" ${S.dust>=c.dust&&S.gold>=c.gold&&S.ore>=c.ore?'':'disabled'}>Level up to ${g.p+1}<small>✧ ${c.dust} Alloy${c.ore?` · ◆ ${c.ore} Titan Ore`:''} · ${c.gold.toLocaleString()} gold</small></button>`:'<p class="mut">Fully upgraded.</p>'}</div>
+ ${g.sub.length?`<div class="panel"><b>Reforge</b> <span class="mut" style="font-size:12px">· re-roll all sub-stats</span><button class="btn cy wide" style="margin-top:8px" data-a="gref" data-v="${g.u}" ${S.dust>=gRefCost(g)?'':'disabled'}>Reforge<small>✧ ${gRefCost(g)} Alloy</small></button></div>`:''}
+ <button class="btn alt wide" style="margin-top:6px" data-a="gsal" data-v="${g.u}" ${g.lk||g.on?'disabled':''}>Salvage for ✧ ${gSalv(g)} Alloy${g.lk?' (locked)':g.on?' (equipped)':''}</button>
+ <p class="mut" style="font-size:12px;text-align:center;margin-top:8px">You have ✧ ${S.dust} Kaiju Alloy · ◆ ${S.ore} Titan Ore · ${S.gold.toLocaleString()} gold</p>
+ ${h?`<button class="btn alt sm wide" style="margin-top:6px" data-a="hero" data-v="${h}">Back to ${D(h).name}</button>`:'<button class="btn alt sm wide" style="margin-top:6px" data-a="gbag">Back to bag</button>'}`,'gitem');
+}
+function bagM(){GVIEW.hero=null;const f=GVIEW.filter,list=S.bag.filter(g=>f==='all'||g.s===f).sort((a,b)=>b.r-a.r||gScore(b)-gScore(a));
+ const junk=S.bag.filter(g=>!g.on&&!g.lk&&g.r<=3).length;
+ openM(`<div class="h" style="font-size:24px">Gear Bag</div><p class="mut" style="margin:2px 0 8px">${S.bag.length}/${BAGCAP} pieces · ✧ ${S.dust} Kaiju Alloy · ◆ ${S.ore} Titan Ore</p>
+ <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">${['all',...Object.keys(GSLOT)].map(k=>`<button class="btn sm ${f===k?'':'alt'}" style="padding:6px 10px" data-a="gfil" data-v="${k}">${k==='all'?'All':GSLOT[k].ic+' '+GSLOT[k].n}</button>`).join('')}</div>
+ ${junk?`<button class="btn alt sm wide" data-a="gsalall">Salvage ${junk} unlocked Common, Uncommon &amp; Rare pieces</button>`:''}
+ ${list.length?list.slice(0,80).map(g=>`<button class="mcard" data-a="gitem" data-v="${g.u}" style="padding-left:0"><span class="mbar" style="background:${GR[g.r][1]}"></span><span style="flex:1;min-width:0"><b style="font-size:14px">${gTag(g)}${g.lk?' 🔒':''}</b><small>${gFmt(g.m,gMain(g))}${g.on?` · on ${D(g.on).name}`:''}</small></span><span class="mst">${gScore(g)}</span></button>`).join(''):'<p class="mut">Empty. Gear drops from Hard mode, Boss Raids and the Endgame.</p>'}
+ <div class="panel" style="margin-top:10px"><b>Where gear drops</b><div class="mut" style="font-size:12px;margin-top:4px">Hard campaign stages (sometimes) · Boss Raids · Endless Tower (item level = floor) · Nightmare (more for 3★) · Weekly Gauntlet · Boss Rush · Secret bosses (Epic or better). Challenge modifiers improve the odds. Mythic gear drops at item level 80+, Titan gear only at 120+.<br><b>Materials:</b> ✧ Kaiju Alloy comes from salvaging gear and every Endgame win. ◆ Titan Ore (needed every 5th gear level) drops from boss floors of the Tower, 3★ Nightmares, the Gauntlet, Boss Rush and Secret bosses.</div></div>`,'bag');
+}
+const gRows=got=>got.map(g=>`<div class="rw">${gTag(g)}</div>`).join('');
 
 function startStage(c,i,hard){
  const st=CH[c]&&CH[c].st[i];if(!st)return;
@@ -2156,8 +2218,8 @@ function applyDmg(t,d,c){
 function hurt(a,t,m,o={}){
  if(!t||t.hp<=0||t.inv>0)return 0;
  const atk=(a.atk+(a.side==='ally'&&a.role==='tank'?a.df*.22:0))*(a.side==='foe'&&G.enr?1+G.enr:1)*(t.sig==='heavy'?.88:t.sig==='mirror'?.9:1)*(a.st.au>0?1.3:1)*(a.sig==='rage'?1+.6*(1-a.hp/a.maxhp):1)*(teamHas(a,'rally')?1.1:1),df=t.df*(t.st.dd>0?.6:1),bn=a.side==='ally'||t.side==='ally'?bench():null;
- const adv=G.noEl?1:EL[a.el].b===t.el?1.3:EL[t.el].b===a.el?.8:1,cr=Math.random()<.12+(a.sig==='crit'?.2:0);
- let d=atk*m*(atk/(atk+df))*adv*(cr?(a.sig==='crit'?2:1.5):1)*(.92+Math.random()*.16);
+ const adv=G.noEl?1:EL[a.el].b===t.el?1.3:EL[t.el].b===a.el?.8:1,cr=Math.random()<.12+(a.sig==='crit'?.2:0)+(a.gcr||0);
+ let d=atk*m*(atk/(atk+df))*adv*(cr?(a.sig==='crit'?2:1.5)+(a.gcd||0):1)*(.92+Math.random()*.16);
  if(a.sig==='execute'&&t.hp<t.maxhp*.3)d*=1.5;if(teamHas(t,'aegis'))d*=.9;
  if(t.st.guard>0)d*=.55;if(t.side==='ally'&&bn)d*=1-.1*Math.min(2,bn.tank);if(G.bonusEl&&a.side==='ally'&&a.el===G.bonusEl)d*=G.bonusMul||1.5;if(a.t2&&a.ultT>0)d*=a.t3?1.6:1.3;d=Math.max(1,Math.round(d));
  applyDmg(t,d,cr?'crit':adv>1?'weak':adv<1?'resist':t.side==='ally'?'hurt':'');
@@ -2165,6 +2227,7 @@ function hurt(a,t,m,o={}){
  if(o.kb&&!t.boss&&t.sig!=='heavy'){const g=angTo(a,t);t.kx+=Math.cos(g)*o.kb;t.ky+=Math.sin(g)*o.kb}
  if(o.fx&&Math.random()<o.fx&&!o.chain)fx(a,t,o.ult);
  if(o.stun&&!t.boss&&t.hp>0&&t.sig!=='heavy'){t.st.stun=Math.max(t.st.stun,o.stun)}
+ if(a.gls&&a.hp>0&&!o.chain)a.hp=Math.min(a.maxhp,a.hp+d*a.gls);
  if(a.sig==='lifesteal'&&a.hp>0){a.hp=Math.min(a.maxhp,a.hp+d*(a.side==='foe'?.08:.15))}if(a.side==='ally'&&a.role==='brawler'&&a.hp>0&&!o.chain){a.hp=Math.min(a.maxhp,a.hp+d*.1)}
  if(a.sig==='bleed'&&t.hp>0&&!o.chain){t.st.bleed=3;t.dot.bleed=Math.max(1,Math.round(a.atk*.22))}
  if(o.ult&&a.sig==='freeze'&&t.hp>0&&t.sig!=='heavy'){t.st.stun=Math.max(t.st.stun,t.boss?1.5:3);txt(t,'FROZEN','buff')}
@@ -2480,6 +2543,7 @@ function finish(win){
  const lost=G.kos.size;setTimeout(()=>rpSnap('After '+(G&&G.label?G.label.split(' · ')[0]:'a battle')),0);
  if(win&&!G.draft&&!G.dummy)G.team.forEach(h=>{S.mast[h.id]=(S.mast[h.id]||0)+1});
  if(win&&(G.mode==='camp'||G.mode==='hard')){const fk=(G.mode==='hard'?'h':'')+G.c+'-'+G.i,t=Math.round(G.t*10)/10;if(!S.rec.fast[fk]||t<S.rec.fast[fk])S.rec.fast[fk]=t}
+ if(win&&(G.mode==='hard'&&Math.random()<.15||G.mode==='raid'&&Math.random()<.35)){const got=gGive(1,G.lvl||40,G.mode==='raid'?.3:0);setTimeout(()=>toast(`Gear drop: ${gName(got[0])} (iLv ${got[0].il})`),900)}
  if(G.mode==='end'){endFinish(win);return}
  if(G.mode==='inv'){invFinish(win);return}
  if(G.mode==='wb'){wbCheck();const pc=Math.min(1,G.wbDmg/G.wbMax),tier=WBT.filter(x=>pc>=x).length,r=wbReward(tier);S.wb.best=Math.max(S.wb.best,pc);S.uranium+=r.ur;S.cores+=r.cores;S.gold+=r.gold;S.crystals+=r.cry;S.stat.wbtop=Math.max(S.stat.wbtop||0,tier);track('wb');save();
@@ -2543,6 +2607,14 @@ const A={
  spd:()=>{S.spd=S.spd===1?1.5:S.spd===1.5?2:1;save();$('#bspd').textContent=S.spd+'×'},
  quit:()=>{if(G&&G.mode==='surv'&&!G.done)return finish(false);leaveBattle()},
  leave:()=>leaveBattle(),
+  gbag:()=>bagM(),gfil:v=>{GVIEW.filter=v;bagM()},gslot:v=>{const[id,sl]=v.split(':');slotM(id,sl)},gitem:v=>gItemM(v),
+  geq:v=>{const g=S.bag.find(x=>x.u===+v),h=GVIEW.hero;if(!g||!h)return;S.bag.forEach(x=>{if(x.on===h&&x.s===g.s)x.on=null});g.on=h;save();render();slotM(h,g.s);toast('Equipped')},
+  gun:v=>{const g=S.bag.find(x=>x.u===+v);if(!g)return;const h=g.on;g.on=null;save();render();if(GVIEW.hero)slotM(GVIEW.hero,g.s);else gItemM(v)},
+  glock:v=>{const g=S.bag.find(x=>x.u===+v);if(g){g.lk=!g.lk;save();gItemM(v)}},
+  gup:v=>{const g=S.bag.find(x=>x.u===+v);if(!g||g.p>=GMAXP(g.r))return;const c=gUpCost(g);if(S.dust<c.dust||S.gold<c.gold||S.ore<c.ore)return;S.dust-=c.dust;S.gold-=c.gold;S.ore-=c.ore;g.p++;save();render();gItemM(v);sfx('coin')},
+  gref:v=>{const g=S.bag.find(x=>x.u===+v);if(!g)return;const c=gRefCost(g);if(S.dust<c)return;S.dust-=c;gRollSubs(g);save();render();gItemM(v)},
+  gsal:v=>{const g=S.bag.find(x=>x.u===+v);if(!g||g.lk||g.on)return;S.dust+=gSalv(g);S.bag.splice(S.bag.indexOf(g),1);save();toast('Salvaged');if(GVIEW.hero)slotM(GVIEW.hero,g.s);else bagM()},
+  gsalall:()=>{const j=S.bag.filter(g=>!g.on&&!g.lk&&g.r<=3);let d=0;j.forEach(g=>{d+=gSalv(g);S.bag.splice(S.bag.indexOf(g),1)});S.dust+=d;save();toast(`Salvaged ${j.length} pieces for ✧ ${d} Alloy`);bagM()},
   chapm:()=>chapM(),
   mtab:v=>{if(v==='wb'&&!wbUnlocked())return toast('Clear Chapter 1 to unlock the World Boss');if(v==='raid'&&!raidList().length)return toast('Defeat a boss in Campaign to unlock Boss Raids');SCR.modes=0;S.tab='modes';S.mtab=v;save();window.scrollTo(0,0);render()},
   endm:()=>endM(),endtab:v=>endM(v),endback:()=>{if(G)leaveBattle();endM()},
@@ -2555,6 +2627,7 @@ const A={
   dexe:v=>dexEntryM(v),
   artface:v=>{S.artFace=S.artFace||{};S.artFace[v]=(S.artFace[v]===-1)?1:-1;save();heroM(v);toast('Picture now treated as facing '+(S.artFace[v]===-1?'left':'right'))},
   resumego:()=>{let g=null;try{g=JSON.parse(localStorage.getItem(LIVE)||'null');localStorage.removeItem(LIVE)}catch(e){}closeM();if(g)resumeBattle(g)},
+  wnok:()=>closeM(),
   resumeno:()=>{try{localStorage.removeItem(LIVE)}catch(e){}closeM()},
  again:()=>{const g=G;leaveBattle();if(g.mode==='wb')return A.wbgo();if(g.mode==='surv')return startSurvival();if(g.mode==='ev')return startEvent(g.evi);if(g.mode==='trial')return startTrial(g.tid);if(g.mode==='raid')startRaid(g.raid.id,g.raid.tier);else startStage(g.c,g.i,g.mode==='hard')},
  next:()=>{const g=G;leaveBattle();if(g.mode==='ev')return startEvent(g.evi+1);if(g.mode==='raid')return startRaid(g.raid.id,g.raid.tier+1);let c=g.c,i=g.i+1;if(i>7){c++;i=0}S.ch=c;save();startStage(c,i,g.mode==='hard')},
@@ -2595,7 +2668,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden&&!(G&&G.done))closeM()});
 setInterval(()=>{if(!G)renderTop()},1000);
 window.addEventListener('error',e=>{try{toast('Error: '+(e.message||'unknown').slice(0,120))}catch(x){}});
-window.KK={get G(){return G},get S(){return S},A,suggestTeam,canRecruit,canPromo,nextStage,HL,dmReady,achReady,startBattle,startStage,CH,stLvl,HD,mkHero:id=>mkHero(id),heroStats,BT:BOSSTUNE,au:{SONGS,chip,mf,noiseAt,toneAt},sim:(lim=90)=>{if(!G)return null;cancelAnimationFrame(G.raf);let n=0;while(G&&!G.done&&G.t<lim&&n<40000){step(.05);n++;if(G.team.every(h=>h.hp<=0&&!h.pendRev))break}return G?{t:G.t,done:G.done,w:G.wave}:null}};
+window.KK={get G(){return G},get S(){return S},A,suggestTeam,canRecruit,canPromo,nextStage,HL,dmReady,achReady,startBattle,startStage,CH,stLvl,HD,mkHero:id=>mkHero(id),heroStats,gNew,gBonus,BT:BOSSTUNE,au:{SONGS,chip,mf,noiseAt,toneAt},sim:(lim=90)=>{if(!G)return null;cancelAnimationFrame(G.raf);let n=0;while(G&&!G.done&&G.t<lim&&n<40000){step(.05);n++;if(G.team.every(h=>h.hp<=0&&!h.pendRev))break}return G?{t:G.t,done:G.done,w:G.wave}:null}};
 function readPic(file){return new Promise(res=>{const url=URL.createObjectURL(file),im=new Image();
  im.onload=()=>{const c=document.createElement('canvas');c.width=240;c.height=320;const x=c.getContext('2d'),sc=Math.max(240/im.width,320/im.height),w=im.width*sc,h=im.height*sc;x.drawImage(im,(240-w)/2,(320-h)/2,w,h);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.82))};
  im.onerror=()=>{URL.revokeObjectURL(url);res(null)};im.src=url})}
@@ -2627,7 +2700,17 @@ document.addEventListener('change',async e=>{
   openM(`<div class="h" style="font-size:24px">Added ${added.length} picture${added.length===1?'':'s'}</div><p class="mut">${added.join(', ')||'No pictures could be read.'}</p>${ok?'':'<p class="mut">This app is not letting the game save, so pictures will reset when it is closed.</p>'}<button class="btn wide" data-a="close">Done</button>`)}
 });
 render();
-try{const lv=JSON.parse(localStorage.getItem(LIVE)||'null');if(lv){openM(`<div class="h" style="font-size:24px">Battle interrupted</div><p class="mut" style="margin:6px 0 12px">The game restarted in the middle of <b>${(lv.label||'a battle').split(' · ').slice(0,2).join(' · ')}</b>. Your progress is saved. Jump back in?</p><div class="row2"><button class="btn alt" data-a="resumeno">Not now</button><button class="btn" data-a="resumego">Restart battle</button></div>`)}}catch(e){}
+const WN='gear1';
+function whatsNew(){S.wn=WN;save();openM(`<div style="text-align:center"><div style="font-size:40px;line-height:1">🦷🐾🛡💠</div><div class="h" style="font-size:26px;margin-top:6px">NEW: Kaiju Gear!</div><p class="mut" style="margin:4px 0 10px">The Endgame just got a lot harder, and a lot more rewarding.</p></div>
+<div class="card" style="text-align:left;font-size:14px;line-height:1.45">
+<p style="margin:0 0 8px"><b>⚙️ 4 gear slots per monster.</b> Fang (attack), Hide (HP), Plate (defence) and Core (crit, crit damage, ultimate charge, lifesteal or speed). Tap a slot on any monster's page.</p>
+<p style="margin:0 0 8px"><b>🌈 7 rarities:</b> <span style="color:${GR[1][1]}">Common</span>, <span style="color:${GR[2][1]}">Uncommon</span>, <span style="color:${GR[3][1]}">Rare</span>, <span style="color:${GR[4][1]}">Epic</span>, <span style="color:${GR[5][1]}">Legendary</span>, <span style="color:${GR[6][1]}">Mythic</span> and <span style="color:${GR[7][1]};font-weight:900">Titan</span>. Mythic drops from item level 80, Titan only from 120.</p>
+<p style="margin:0 0 8px"><b>⬆️ Gear levels.</b> Level gear up with ✧ Kaiju Alloy and gold. Every 5th level also needs ◆ Titan Ore and powers up the sub-stats.</p>
+<p style="margin:0 0 8px"><b>🎁 Where to grind:</b> the Tower, Nightmares, the Gauntlet, Boss Rush, Secret bosses and the Draft drop gear and materials. Hard stages and raids drop gear sometimes. Salvage spare pieces for Alloy.</p>
+<p style="margin:0"><b>☠️ Endgame is much tougher now.</b> A maxed team without gear stalls around Tower floor 50. To beat Boss Rush, the Secret bosses and the top Nightmares, you'll need well-geared monsters.</p></div>
+<p class="mut" style="font-size:12px;text-align:center;margin:8px 0">Find your gear in <b>Roster → Gear Bag</b>.</p>
+<button class="btn" data-a="wnok" style="width:100%">Let's grind!</button>`)}
+try{const lv=JSON.parse(localStorage.getItem(LIVE)||'null');if(!lv&&S.wn!==WN)whatsNew();if(lv){openM(`<div class="h" style="font-size:24px">Battle interrupted</div><p class="mut" style="margin:6px 0 12px">The game restarted in the middle of <b>${(lv.label||'a battle').split(' · ').slice(0,2).join(' · ')}</b>. Your progress is saved. Jump back in?</p><div class="row2"><button class="btn alt" data-a="resumeno">Not now</button><button class="btn" data-a="resumego">Restart battle</button></div>`)}}catch(e){}
 }
 </script>
 </body>

@@ -125,3 +125,12 @@ Boss Raid, World Boss, Weekly Events, Survival, Trial of Kings, **Rival Invasion
 - **Modes:** star ratings per stage, Kaiju vs Kaiju arena, boss rush, two-player mode.
 - **Features:** Create-a-Kaiju, Fusion Lab, evolution, expeditions, offline mode (service worker), play-time reminder.
 - **Pictures:** apply the clean cutout treatment to older picture sets and to King Ghidozilla.
+
+## Gear (added Dec 2026)
+- 4 slots: Fang (ATK), Hide (HP), Plate (DEF), Core (crit / crit dmg / ult charge / lifesteal / speed). Data: `GSLOT`, `GSTAT`.
+- 7 rarities `GR`: Common, Uncommon, Rare, Epic, Legendary, Mythic (il≥80), Titan (il≥120). Multipliers `GRM`, sub-stat counts `GSUBN`.
+- Gear level max = rarity×3 (`GMAXP`). Cost `gUpCost`: ✧ Kaiju Alloy (`S.dust`) + gold; every 5th level also ◆ Titan Ore (`S.ore`).
+- Drops: Tower, Nightmare, Gauntlet, Boss Rush, Secret bosses, Draft (in `endFinish`); Hard stages 15%, raids 35%. Bag cap 200, auto-salvage.
+- Endgame tuned around a geared team (4× Legendary il100 Lv15 on the party): Tower wall ~100+, Boss Rush/Dagon ~2/3, Monster Zero & top Nightmare ~1/3. Ungeared maxed team walls ~Tower 50 and loses the rest.
+  Values: Tower `TWK=1.9` extra foe scaling ramping to floor 40; Gauntlet fk3.4/ak2.2; Rush fk2.5/ak2; Secret fk2.7/ak2.0 (Dagon) 1.9; Nightmare fk3.7/ak2.3.
+- One-time "What's new" screen: `whatsNew()`, flag `S.wn` = `WN` ('gear1'). Bump `WN` and rewrite the content for the next announcement.
