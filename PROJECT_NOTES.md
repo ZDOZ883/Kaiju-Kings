@@ -134,3 +134,11 @@ Boss Raid, World Boss, Weekly Events, Survival, Trial of Kings, **Rival Invasion
 - Endgame tuned around a geared team (4× Legendary il100 Lv15 on the party): Tower wall ~100+, Boss Rush/Dagon ~2/3, Monster Zero & top Nightmare ~1/3. Ungeared maxed team walls ~Tower 50 and loses the rest.
   Values: Tower `TWK=1.9` extra foe scaling ramping to floor 40; Gauntlet fk3.4/ak2.2; Rush fk2.5/ak2; Secret fk2.7/ak2.0 (Dagon) 1.9; Nightmare fk3.7/ak2.3.
 - One-time "What's new" screen: `whatsNew()`, flag `S.wn` = `WN` ('gear1'). Bump `WN` and rewrite the content for the next announcement.
+
+## Holiday Havoc (seasonal, added Dec 2026)
+- Chapter `CH[XC]` (`xmas:true`, code `X`, base 40, k 1.35, open). Shown only when `xmasOn()` (Dec 1 – Jan 6, or Parent options → "Keep it open all year" = `S.xmasAll`). `xGroup()` adds/removes the "🎄 Holiday Special" group in `CHG`; excluded from `CHORDER`/`nextStage`.
+- 7 festive heroes (`farm`): x_godzilla, x_kong, x_junior, x_ghidorah, x_mecha, x_gigan, x_destoroyah. Without their own picture they borrow the base design (`XBASE`) with a 🎄 badge on cards and a drawn Santa hat in battle.
+- Presents `S.pres` from every holiday win (`grant`); Holiday Shop `xshopM`/`xbuy` (festive shards, gear box Epic+ il100/120, Alloy, Ore, crystals).
+- Snow (`drawSnow`), Jingle Bells track (`SONGS.xmas`, public domain), new wards `tree` and `gifts`.
+- Entry points: Home banner `xBanner()`, Modes → SEASONAL card, one-time announcement `xmasNew()` (`S.wnx`='xmas1').
+- Pictures pack: holiday_pictures.zip (licensed designs, not embedded).
