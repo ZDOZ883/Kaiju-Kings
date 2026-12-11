@@ -142,3 +142,9 @@ Boss Raid, World Boss, Weekly Events, Survival, Trial of Kings, **Rival Invasion
 - Snow (`drawSnow`), Jingle Bells track (`SONGS.xmas`, public domain), new wards `tree` and `gifts`.
 - Entry points: Home banner `xBanner()`, Modes → SEASONAL card, one-time announcement `xmasNew()` (`S.wnx`='xmas1').
 - Pictures pack: holiday_pictures.zip (licensed designs, not embedded).
+
+## Shipped pictures (Dec 2026)
+- 162 pictures ship with the site in `pics/` as 360×480 WebP (~2.4 MB total). `PICMAP` (id → file name) is in index.html, built with the game's own `matchIds`.
+- At startup the game probes `pics/`; if reachable it fills `SHIP`. Priority: your own Add pictures (`ART`) → shipped (`SHIP`) → built-in art (`SPRURL`). `pic(id)` returns the winner.
+- The single downloaded HTML file has no `pics/` folder, so it falls back to built-in art and Add pictures.
+- To add or replace a shipped picture: put `<name>.webp` in `pics/` and add the id to `PICMAP`.
